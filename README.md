@@ -61,8 +61,7 @@ Taking these invocation methods into account, along with our **five users**, **t
 
 **Example — Shared Knowledge (RAG):** Emma asks, “What's the approved outage procedure?” The agent uses its authorized IAM role to retrieve documents from **Amazon Bedrock Knowledge Bases**. All five signed-in human users can access the same approved knowledge.
 
-**Why this pattern?** The approved knowledge is deliberately **shared** among all five human users. The downstream service authorizes the agent's AWS IAM workload role, so it does not need each person's identity or an OAuth OBO token. **RAG is the example, not the authentication mechanism.**
-
+**Why this pattern?** The approved knowledge is deliberately **shared** among all five human users. The downstream service authorizes the agent's AWS IAM workload role, so it does not need each person's identity or an OAuth OBO token. 
 [Pattern 1 deep dive](docs/access-patterns/README.md#pattern-1--end-user-identity-not-required-aws-iam-role).
 
 ### Pattern 2 — End-user identity required: OAuth 2.0 OBO
