@@ -76,6 +76,10 @@ An **invocation method** is the path by which a human or service account reaches
 
 ## Gateway inbound authentication
 
+**Inbound authentication** answers: **Who is allowed to call an MCP tool through AgentCore Gateway?** In our PoC, **G1 accepts OAuth 2.0** and **G2 accepts AWS IAM/SigV4**.
+
+This is separate from **outbound authentication**, which answers: **How does Gateway authenticate when calling the backend API behind the tool?** We explain the outbound methods in the next section.
+
 ### Why we use two Gateway configurations
 
 Our selected invocation methods include callers that authenticate to MCP tools using **OAuth 2.0** and callers that use **AWS IAM/SigV4**. An AgentCore Gateway has one inbound authorization configuration, so this PoC uses **G1** for the OAuth 2.0 path and **G2** for the IAM/SigV4 path.
@@ -85,10 +89,7 @@ This is a different decision from whether the caller needs AI: **Runtime** is us
 
 ## Gateway target types and outbound authentication
 
-There are **two separate security checks**:
-
-- **Inbound:** Who is allowed to call an MCP tool through AgentCore Gateway? In our PoC, G1 accepts OAuth 2.0 and G2 accepts AWS IAM/SigV4.
-- **Outbound:** How does Gateway prove it is allowed to call the **backend API** behind that tool?
+This section focuses on **outbound authentication**: how Gateway authenticates when calling the **downstream system** behind an MCP tool. This is separate from the inbound Gateway check described above.
 
 **OAuth 2.0 is used by both humans and service accounts.** The important distinction is **which OAuth flow is being used, and at which boundary**. The three methods below describe how **AgentCore Gateway accesses downstream systems** — not how users initially sign in to our Enterprise AI Application.
 
