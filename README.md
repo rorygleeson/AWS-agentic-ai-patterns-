@@ -106,7 +106,7 @@ The diagram brings together the components used by our five patterns: **Microsof
 
 For a high-level introduction to **Amazon Bedrock AgentCore** and its main components, see the [AgentCore deep dive — components at a glance](docs/agentcore-deep-dive.md#agentcore-components-at-a-glance).
 
-![AWS AgentCore architecture showing the human and service-account paths and downstream systems](docs/diagrams/aws-agentcore-architecture-mobile.svg)
+![AWS AgentCore architecture showing the human and service-account paths and downstream systems](docs/diagrams/aws-agentcore-architecture-mobile.svg?v=20261129-2)
 
 **Two Gateway configurations:** Our design uses **G1 for JWT-authenticated tool access** and **G2 for AWS IAM/SigV4-authenticated direct tool access**. The gateways expose tools; they do not replace the downstream systems' own authentication and authorization.
 
