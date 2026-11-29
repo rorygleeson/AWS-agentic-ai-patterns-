@@ -108,8 +108,6 @@ For a high-level introduction to **Amazon Bedrock AgentCore** and its main compo
 
 ![AWS AgentCore architecture showing the human and service-account paths and downstream systems](docs/diagrams/aws-agentcore-architecture-mobile.svg)
 
-[Open the full-width AWS architecture diagram](docs/diagrams/aws-agentcore-architecture.svg).
-
 **Two Gateway configurations:** Our design uses **G1 for JWT-authenticated tool access** and **G2 for AWS IAM/SigV4-authenticated direct tool access**. The gateways expose tools; they do not replace the downstream systems' own authentication and authorization.
 
 **Security boundaries:** AgentCore validates access to agents and tools. **Cedar** can restrict which users invoke particular tools. Connected APIs still check the identity and permissions appropriate to each system; the Network Operations API also supplies trusted state restrictions to **PostgreSQL RLS**.
