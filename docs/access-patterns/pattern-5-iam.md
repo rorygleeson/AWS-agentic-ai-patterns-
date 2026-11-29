@@ -1,4 +1,4 @@
-# Pattern 5 — User-specific authorization for an IAM-protected API: implementation deep dive
+# Pattern 5 — IAM-only legacy API with upstream user authorization: implementation deep dive
 
 [← Main README](../../README.md) · [All access patterns](../README.md)
 
