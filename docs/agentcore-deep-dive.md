@@ -93,20 +93,21 @@ This is a different decision from whether the caller needs AI: **Runtime** is us
 | [MCP servers target](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-MCPservers.html) | Yes | Yes | Yes |
 | [Amazon API Gateway REST API stage target](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-api-gateway.html) | No | No | No |
 | [AWS Lambda function target](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-add-target-lambda.html) | No | No | No |
+| [Amazon Bedrock Managed Knowledge Bases connector target](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-connector-managed-kb.html) | No — IAM only | No — IAM only | No — IAM only |
 
-The four types below are the **Gateway target types compared for this PoC**; AWS supports additional target types. Each name links to its AWS documentation. The next table uses these **same names**, so you can see which target type each use case proposes.
+The five types below are **Gateway target types relevant to our PoC**; AWS supports additional target types. Each name links to its AWS documentation. The next table uses these **same names**, so you can see which target type each use case proposes.
 
 ### How target choice affects our use cases
 
 | Use case | Downstream authentication requirement | Target approach for this PoC | Why it matters |
 |---|---|---|---|
-| **Shared Knowledge (RAG)** | AWS IAM role; no individual user token | **AWS Lambda function target** | Lambda uses its IAM role to retrieve approved content from Amazon Bedrock Knowledge Bases. Gateway invokes the Lambda tool; outbound OAuth is unnecessary. |
+| **Shared Knowledge (RAG)** | AWS IAM role; no individual user token | **Amazon Bedrock Managed Knowledge Bases connector target** | Gateway directly exposes Knowledge Base retrieval as an MCP tool using IAM-based outbound access; no custom Lambda or OAuth is required. |
 | **James's Network Operations diagnostics** | Delegated OAuth OBO token identifying James | **OpenAPI schema target** | Supports Gateway-managed token exchange; an Amazon API Gateway REST API stage target does not. |
 | **Entra Service Account health-summary analysis** | OAuth Client Credentials for Network Operations API endpoint 04 | **OpenAPI schema target** | Gateway needs an application token for the backend even when the caller is a service account. The direct AWS Service Account route also needs this backend authentication. |
 | **David's third-party NetworkMonitor alerts** | Vendor OAuth Authorization Code and consent | **OpenAPI schema target** | Supports a separately authorized vendor account. |
 | **Oliver's legacy Platform Health API** | IAM/SigV4; the API cannot identify Oliver | **OpenAPI schema target** (proposed; IAM/SigV4 outbound) | Gateway signs the backend request; a separate upstream user-level check restricts Oliver's tool access. |
 
-These are our **selected target-type approaches for the PoC**; the remaining integration details, permissions and token flows will be validated in the relevant access-pattern deep dives. For Shared Knowledge, the selected target is an **AWS Lambda function target** that retrieves from Amazon Bedrock Knowledge Bases using AWS IAM.
+These are our **selected target-type approaches for the PoC**; the remaining integration details, permissions and token flows will be validated in the relevant access-pattern deep dives. For Shared Knowledge, the selected target is the native **Amazon Bedrock Managed Knowledge Bases connector target**, which uses IAM-based outbound authentication.
 
 For the reasoning behind OpenAPI schema targets and the alternatives, see the **AgentCore Q&A** below.
 
@@ -128,6 +129,6 @@ They are valid AgentCore target types, but they do not offer the same Gateway-ma
 
 ### Is OpenAPI always the best target type?
 
-**No.** If we already have an MCP server, an **MCP servers target** may be appropriate and also supports these outbound OAuth flows. Our Shared Knowledge use case deliberately uses an **AWS Lambda function target** because Lambda can retrieve from Amazon Bedrock Knowledge Bases using its IAM role, without outbound OAuth. Oliver's IAM/SigV4-only API has different requirements; OAuth support alone does not determine target choice.
+**No.** If we already have an MCP server, an **MCP servers target** may be appropriate and also supports these outbound OAuth flows. Our Shared Knowledge use case uses the native **Amazon Bedrock Managed Knowledge Bases connector target**, which exposes retrieval tools without custom Lambda code and uses IAM-based outbound access. Oliver's IAM/SigV4-only API has different requirements; OAuth support alone does not determine target choice.
 
 AWS references: [Gateway target types](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-targets-mcp.html) · [Outbound authorization options](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-outbound-auth.html) · [OpenAPI schema targets](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-schema-openapi.html).
