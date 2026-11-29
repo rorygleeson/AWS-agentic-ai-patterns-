@@ -85,17 +85,30 @@ This is a different decision from whether the caller needs AI: **Runtime** is us
 
 ## Gateway target types and outbound authentication
 
-**Inbound authentication** controls who can call Gateway (G1 uses OAuth 2.0 and G2 uses IAM/SigV4 in our PoC). **Outbound authentication** controls how Gateway calls a particular downstream target. These are separate decisions. Gateway exposes tools to its callers using MCP, but the **target type** determines which outbound authentication options are available.
+There are **two separate security checks**:
 
-| Gateway target type | OAuth Client Credentials (M2M) | OAuth Authorization Code (vendor consent) | OAuth token exchange (OBO) |
-|---|:---:|:---:|:---:|
-| [OpenAPI schema target](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-schema-openapi.html) | Yes | Yes | Yes |
-| [MCP servers target](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-MCPservers.html) | Yes | Yes | Yes |
-| [Amazon API Gateway REST API stage target](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-api-gateway.html) | No | No | No |
-| [AWS Lambda function target](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-add-target-lambda.html) | No | No | No |
-| [Amazon Bedrock Managed Knowledge Bases connector target](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-connector-managed-kb.html) | No — IAM only | No — IAM only | No — IAM only |
+- **Inbound:** Who is allowed to call an MCP tool through AgentCore Gateway? In our PoC, G1 accepts OAuth 2.0 and G2 accepts AWS IAM/SigV4.
+- **Outbound:** How does Gateway prove it is allowed to call the **backend API** behind that tool?
 
-The five types below are **Gateway target types relevant to our PoC**; AWS supports additional target types. Each name links to its AWS documentation. The next table uses these **same names**, so you can see which target type each use case proposes.
+The backend determines what authentication is needed. Here are the **three outbound OAuth methods** in our examples:
+
+- **Client Credentials (M2M) — service account:** An application gets an access token. **No person signs in.** Example: the Entra Service Account gets a health summary.
+- **Authorization Code — David:** David signs in to **NetworkMonitor** and approves access to his vendor account. Gateway can then use the authorised connection to retrieve his alerts.
+- **Token Exchange (OBO) — James:** Gateway obtains a **new token for the Network Operations API** that still represents James. The API can then apply his VIC-only permissions.
+
+**Why does the target type matter?** AgentCore Gateway can connect tools to different types of backend. Not every type supports the same outbound OAuth methods.
+
+| Gateway target type | Which of these outbound OAuth methods does it support? |
+|---|---|
+| [OpenAPI schema target](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-schema-openapi.html) | **All three:** M2M, Authorization Code, OBO |
+| [MCP servers target](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-MCPservers.html) | **All three:** M2M, Authorization Code, OBO |
+| [Amazon API Gateway REST API stage target](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-api-gateway.html) | None of these three |
+| [AWS Lambda function target](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-add-target-lambda.html) | None of these three |
+| [Amazon Bedrock Managed Knowledge Bases connector target](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-connector-managed-kb.html) | None of these three — uses AWS IAM |
+
+**“None” does not mean no security.** It means the target does not support these **three Gateway-managed outbound OAuth flows**; other authentication methods may apply. Likewise, **“all three” means available options**, not that a target uses all three at once.
+
+These are five target types relevant to our PoC, not an exhaustive AWS list. Each name links to AWS documentation. The next table uses the **same names** to show our choice for each use case.
 
 ### How target choice affects our use cases
 
