@@ -53,11 +53,9 @@ For the four REST paths, caller-by-caller authorization, denied-case tests and P
 
 ## 3. Five access patterns for connected systems
 
-**Two different questions:** An **invocation method** describes how a caller reaches AgentCore Runtime or Gateway. An **access pattern** describes how a downstream system authenticates the request and enforces permissions. The same conversation may use several access patterns.
+Considering our **five human users**, **two service accounts**, and what each can and cannot access, we have identified **five authentication and authorization patterns** for this solution. The **three invocation methods** also shape these choices: they determine how a request reaches AgentCore and whether it represents a person or a service account. Together with each downstream system's identity and data-access requirements, they lead to the five patterns described below.
 
 ### Three invocation methods
-
-These describe **how callers use AgentCore**. The five downstream **access patterns** below describe how the connected systems authenticate and authorize requests.
 
 | Method | Caller and route | Example |
 |---|---|---|
