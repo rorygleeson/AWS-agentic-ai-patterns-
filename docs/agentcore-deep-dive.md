@@ -136,6 +136,21 @@ For James, the Entra Service Account and David, another key reason is that OpenA
 
 **No.** The backend remains a REST API. AgentCore Gateway exposes MCP tools to callers and translates tool requests into API requests. An **MCP servers target** is a separate option for connecting an existing MCP server.
 
+### Can we use an existing Amazon API Gateway API that already supports OAuth, even if it has no OpenAPI specification?
+
+**Yes. We do not need to rebuild the API.** The key distinction is between **what the existing API accepts** and **how AgentCore Gateway authenticates when calling it**.
+
+For example, our **Network Operations API** may already be protected by Microsoft Entra ID OAuth. We have two ways to expose its operations as MCP tools:
+
+- **Native Amazon API Gateway REST API stage target:** Connects to the existing API stage, but this AgentCore target type does **not** offer Gateway-managed outbound OAuth. It supports IAM/SigV4, API keys or no outbound authentication instead.
+- **OpenAPI schema target:** Also connects to the **same existing REST API**, but lets AgentCore Gateway manage supported outbound OAuth flows such as James's OBO token exchange.
+
+If the API has no OpenAPI specification, we can **create or export one** that describes its existing endpoints. An OpenAPI specification is a description of the API; it does **not** replace or rebuild the API, its Lambda backend or its Entra ID configuration.
+
+**Bottom line:** An AWS API Gateway API *can* support OAuth. The limitation applies to the **native API Gateway target type inside AgentCore Gateway**, not to Amazon API Gateway itself. That is why our PoC uses an **OpenAPI schema target** when we need Gateway-managed outbound OAuth.
+
+AWS references: [Native API Gateway target — outbound authorization](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-api-gateway.html#supported-outbound-authorization-methods-for-an-api-gateway-api) · [OpenAPI schema target](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-schema-openapi.html).
+
 ### Why not use a native Amazon API Gateway REST API stage target or AWS Lambda function target?
 
 They are valid AgentCore target types, but they do not offer the same Gateway-managed outbound OAuth flows as OpenAPI schema targets. That matters to our OAuth-based use cases. Their suitability still depends on the backend integration and authentication requirements.
