@@ -88,13 +88,13 @@ Taking these invocation methods into account, along with our **five users**, **t
 
 [Pattern 4 deep dive](docs/access-patterns/README.md#pattern-4--separate-oauth-authorization-at-an-external-vendor).
 
-### Pattern 5 — Service Account using AWS IAM Role (SigV4)
+### Pattern 5 — User-specific authorization for an IAM-protected API
 
 **Example:** Oliver asks, “Is our platform healthy?” **Cedar** checks that Oliver is allowed to use the Platform Health tool. The tool calls the **legacy Platform Health API** using an **AWS IAM role and SigV4**, so the API authenticates the service identity rather than Oliver personally.
 
 **Why this pattern?** The legacy API does not support OAuth or recognize individual users. Because **only Oliver** is permitted to use it, we need **Cedar to enforce his permission before the API is called**. This is what distinguishes Pattern 5 from **Pattern 1**: both use an AWS IAM role downstream, but Pattern 1 gives all five users access to shared knowledge, whereas Pattern 5 needs an **additional user-specific authorization check**.
 
-[Pattern 5 deep dive](docs/access-patterns/README.md#pattern-5--service-account-using-aws-iam-role-sigv4).
+[Pattern 5 deep dive](docs/access-patterns/README.md#pattern-5--user-specific-authorization-for-an-iam-protected-api).
 
 *Scope note: These five patterns reflect the authentication and authorization choices in this example solution. They are not an exhaustive list; other valid approaches and combinations are possible depending on the application, identity provider and downstream system.*
 
