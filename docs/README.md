@@ -9,7 +9,11 @@
 - [Enterprise AI Application authentication](enterprise-ai-application-authentication.md)
 - [Identity and authorization deep dive](identity-and-authorization-deep-dive.md)
 
-## Access-pattern implementation guides
+## Access-pattern deep dives
+
+Start with the [five-pattern deep dive overview](access-patterns/README.md), which contains a consistent outline for each pattern and the existing Pattern 2 OBO example diagram.
+
+The individual implementation guides below are retained as working references for the detailed build-out:
 
 1. [Pattern 1 — Shared RAG](access-patterns/pattern-1-rag.md)
 2. [Pattern 2 — Human OAuth 2.0 OBO](access-patterns/pattern-2-obo.md)
