@@ -22,7 +22,7 @@ Our five patterns are driven by **what the downstream system needs to trust**. I
 | Design choice | Question it answers | Example from our PoC |
 |---|---|---|
 | **Invocation method** | Does the caller use an AI agent through Runtime, or invoke a known MCP tool directly? | Entra Service Account uses AI; AWS Service Account invokes the health-summary tool directly. |
-| **Gateway inbound authentication** | How does the caller authenticate when invoking tools? | Because human users and the Entra Service Account both use OAuth 2.0 to access tools, they share G1. The AWS Service Account uses IAM/SigV4, so it uses G2. |
+| **Gateway inbound authentication** | How does the caller authenticate when invoking tools? | Each Gateway configuration supports **one inbound authentication method**. Human users and the Entra Service Account both use OAuth 2.0, so they share **G1**. The AWS Service Account uses IAM/SigV4, which requires a separate **G2**. |
 | **Gateway target type and outbound authentication** | How is the MCP tool connected to the backend, and how does Gateway authenticate to it? | Network Operations API needs OAuth; the legacy Platform Health API accepts IAM/SigV4 only. |
 
 These decisions **support** the five access patterns; they are not five new patterns. In particular, **using AI does not itself require OAuth**, and **calling an MCP tool directly does not itself require IAM**.
