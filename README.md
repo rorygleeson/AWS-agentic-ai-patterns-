@@ -42,7 +42,7 @@ The **Network Operations API** is one API with four operations: asset status, di
 | <img src="docs/diagrams/icons/james.svg" width="26" height="26" alt="james icon"> **James — VIC Engineer** | Same API endpoints as Sarah, but **VIC-only records** enforced using API authorization and PostgreSQL RLS. |
 | <img src="docs/diagrams/icons/emma.svg" width="26" height="26" alt="emma icon"> **Emma — Service Desk** | **Endpoint 01 only**, with basic fields; demonstrates endpoint-level and field-level restrictions. |
 | <img src="docs/diagrams/icons/david.svg" width="26" height="26" alt="david icon"> **David — Network Monitoring Analyst** | Uses **separate vendor OAuth** for NetworkMonitor, not corporate Entra authorization for that service. |
-| <img src="docs/diagrams/icons/oliver.svg" width="26" height="26" alt="oliver icon"> **Oliver — Platform Analyst** | Uses an **IAM-protected Platform Health API** through an upstream tool-permission check. |
+| <img src="docs/diagrams/icons/oliver.svg" width="26" height="26" alt="oliver icon"> **Oliver — Platform Analyst** | Uses a **legacy IAM/SigV4 API** that cannot identify Oliver from the Gateway role; **Cedar at G1 enforces his tool permission**. |
 | <img src="docs/diagrams/icons/entra-service-account.svg" width="26" height="26" alt="entra-service-account icon"> **Entra Service Account (M2M)** | **Application-only identity** invokes the agent for automated health analysis; no human signs in. |
 | <img src="docs/diagrams/icons/aws-service-account.svg" width="26" height="26" alt="aws-service-account icon"> **AWS Service Account (using IAM Role, M2M)** | **IAM/SigV4** invokes the health-summary tool directly without an AI agent. |
 
@@ -104,7 +104,7 @@ A **service account (M2M)** acts without a signed-in human. Automated applicatio
 
 **Example:** Oliver asks, “Is our platform healthy?” **Cedar at G1** confirms he may invoke the Platform Health tool. Gateway then calls the **Platform Health API** using its **service identity (AWS IAM role)** and a **SigV4-signed request**. The API authenticates the IAM role, **not Oliver's Entra identity**.
 
-**Why this pattern?** We reuse an existing IAM-protected REST API without changing it to OAuth. Because it sees a shared service identity, a **trusted upstream authorization check is essential**; Cedar is our chosen control. The native AgentCore API Gateway REST-stage target requires a public **endpoint type**, but API methods remain IAM-protected—it does **not** imply anonymous access.
+**Why this pattern?** Not every API supports OAuth. Our **legacy Platform Health API** uses **IAM/SigV4**, so it authenticates Gateway's AWS IAM role and **cannot tell which human, such as Oliver, requested the operation** from that signature. Without an upstream user-level check, anyone authorized to use that shared Gateway route could potentially invoke the tool. **Cedar at G1 is the mandatory upstream control in this design**: it checks Oliver's permission before Gateway calls the legacy API. The native AgentCore API Gateway REST-stage target requires a public **endpoint type**, but API methods remain IAM-protected—it does **not** imply anonymous access.
 
 [Pattern 5 deep dive](docs/access-patterns/README.md#pattern-5--service-account-using-aws-iam-role-sigv4).
 
