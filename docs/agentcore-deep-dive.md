@@ -94,10 +94,10 @@ This section focuses on **outbound authentication**: how Gateway authenticates w
 **OAuth 2.0 is used by both humans and service accounts.** The important distinction is **which OAuth flow is being used, and at which boundary**. The three methods below describe how **AgentCore Gateway accesses downstream systems** — not how users initially sign in to our Enterprise AI Application.
 
 - **OAuth Client Credentials (M2M) — application acting as itself:** No human signs in for this request. The application obtains an access token using its **own identity**. **Our example:** the Entra Service Account accesses the Network Operations API health summary.
-- **OAuth Authorization Code — a person approves vendor access:** A human signs in and authorises access to their account with an external provider. **Our example:** David authorises access to his NetworkMonitor alerts. This is separate from his initial sign-in to our Enterprise AI Application.
+- **OAuth Authorization Code — a person grants access to third-party data:** David has alerts stored with **NetworkMonitor**, an external vendor. He signs in to NetworkMonitor and **authorises our application to access his alerts**. NetworkMonitor then issues an OAuth access token that enables that approved access. **This is OAuth authorization:** David is granting our application permission to access his data held by a third party. It is separate from David signing in to our Enterprise AI Application.
 - **OAuth Token Exchange (OBO) — application acts on behalf of a signed-in person:** Gateway obtains a new access token for the downstream API **that still represents the person**. **Our example:** James's Network Operations API token allows the API to enforce his VIC-only permissions.
 
-**In short:** Client Credentials = **application identity**; Authorization Code = **person approves access**; OBO = **carry an authenticated person's identity to another API**.
+**In short:** Client Credentials = **application acts as itself**; Authorization Code = **person authorises our application to access their third-party data**; OBO = **carry an authenticated person's identity to another API**.
 
 **Why does the target type matter?** AgentCore Gateway can connect tools to different types of backend. Not every type supports the same outbound OAuth methods.
 
