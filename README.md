@@ -74,9 +74,9 @@ Taking these invocation methods into account, along with our **five users**, **t
 
 ### Pattern 3 — Service Account (M2M) using OAuth 2.0 Client Credentials
 
-**Example:** Both service accounts may retrieve **Network Operations API endpoint 04 — health summary**, but no individual assets or diagnostics.
+**Example:** The **Entra Service Account** uses an AI agent to analyse the network health summary. It may retrieve **Network Operations API endpoint 04 — health summary**, but not individual assets or diagnostics.
 
-**Why this pattern?** There is **no human to impersonate**, so OBO is inappropriate. The **Entra Service Account** asks the agent to analyse the summary via **Runtime → G1**. The **AWS Service Account (using IAM Role)** invokes the known summary tool directly through **G2** without AI. Each route ultimately obtains a separate **Entra application-only token** for the Network Operations API, which verifies its application identity and **HealthSummary.Read** permission. IAM access to G2 alone does not authorize the OAuth-protected final API.
+**Why this pattern?** No human is signing in, so the service account authenticates using **OAuth 2.0 Client Credentials** to obtain an **application-only access token**. The Network Operations API verifies that application identity and its **HealthSummary.Read** permission before returning the summary. This is machine-to-machine authorization, not delegated access on behalf of a person.
 
 [Pattern 3 deep dive](docs/access-patterns/README.md#pattern-3--service-account-m2m-using-oauth-20-client-credentials).
 
