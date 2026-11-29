@@ -38,7 +38,7 @@ The **Network Operations API** is one API with four operations: asset status, di
 
 | Caller | Why included |
 |---|---|
-| <img src="docs/diagrams/icons/sarah.svg" width="26" height="26" alt="sarah icon"> **Sarah — National Admin** | Broad Network Operations API access across all states; baseline for comparing restrictions. |
+| <img src="docs/diagrams/icons/sarah.svg" width="26" height="26" alt="sarah icon"> **Sarah — National Admin** | Network Operations API access across all states. |
 | <img src="docs/diagrams/icons/james.svg" width="26" height="26" alt="james icon"> **James — VIC Engineer** | Same API endpoints as Sarah, but **VIC-only records** enforced using API authorization and PostgreSQL RLS. |
 | <img src="docs/diagrams/icons/emma.svg" width="26" height="26" alt="emma icon"> **Emma — Service Desk** | **Endpoint 01 only**, with basic fields; demonstrates endpoint-level and field-level restrictions. |
 | <img src="docs/diagrams/icons/david.svg" width="26" height="26" alt="david icon"> **David — Network Monitoring Analyst** | Uses **separate vendor OAuth** for NetworkMonitor, not corporate Entra authorization for that service. |
