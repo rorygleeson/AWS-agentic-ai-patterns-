@@ -96,7 +96,7 @@ Taking these invocation methods into account, along with our **five users**, **t
 
 [Pattern 5 deep dive](docs/access-patterns/README.md#pattern-5--service-account-using-aws-iam-role-sigv4).
 
-*cope note: These five patterns reflect the authentication and authorization choices in this example solution. They are not an exhaustive list; other valid approaches and combinations are possible depending on the application, identity provider and downstream system.*
+*Scope note: These five patterns reflect the authentication and authorization choices in this example solution. They are not an exhaustive list; other valid approaches and combinations are possible depending on the application, identity provider and downstream system.*
 
 <a id="architecture-overview"></a>
 
