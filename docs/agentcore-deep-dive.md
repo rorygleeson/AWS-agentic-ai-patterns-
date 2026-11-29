@@ -13,11 +13,17 @@ This page explains the **AgentCore platform components** used in our solution an
 | **MCP tools** | Named operations (for example, retrieve a health summary or run diagnostics) exposed by Gateway and mapped to downstream services. |
 | **Downstream systems** | The actual APIs and knowledge base. They enforce their own authentication and permissions; Gateway access alone does not grant backend access. |
 
-In our design, **G1** supports JWT-authenticated access, while **G2** supports AWS IAM/SigV4 access. An AI agent is optional when a caller already knows which MCP tool to invoke.
+In our PoC, **G1** uses OAuth 2.0 access tokens and **G2** uses AWS IAM/SigV4. These are two authentication choices selected for our examples, not the only possible AgentCore configurations.
 
 ## Invocation methods
 
 An **invocation method** is the path by which a human or service account reaches AgentCore. These are distinct from the five **access patterns**, which address how the *final connected system* authenticates and authorizes each request.
+
+## Why we use two Gateway configurations
+
+Our selected invocation methods include callers that authenticate to MCP tools using **OAuth 2.0** and callers that use **AWS IAM/SigV4**. An AgentCore Gateway has one inbound authorization configuration, so this PoC uses **G1** for the OAuth 2.0 path and **G2** for the IAM/SigV4 path.
+
+This is a different decision from whether the caller needs AI: **Runtime** is used for agent reasoning and tool selection; a caller that already knows the MCP tool can invoke Gateway directly. Both routes still require the downstream service's own authorization.
 
 ## Method 1 — Human uses an AI agent
 
