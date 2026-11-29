@@ -125,13 +125,13 @@ The overview and James flow above describe the two audience-specific OBO exchang
 
 *Placeholder — permitted and denied scenarios, expected results and evidence to capture.*
 
-## Pattern 5 — User-specific authorization for an IAM-protected API
+## Pattern 5 — IAM-only legacy API with upstream user authorization
 
 ### Overview
 
 - **Identity used downstream:** Gateway's AWS IAM role, used to sign the backend API request with SigV4.
 - **Example:** Oliver asks for Platform Health information. Cedar at G1 checks his tool permission, and Gateway invokes the IAM-protected Platform Health API.
-- **Why:** Not all APIs support OAuth. This **legacy Platform Health API** accepts IAM/SigV4 instead. Its signature identifies Gateway's IAM role, not Oliver.
+- **Why:** The legacy Platform Health API **only supports AWS IAM roles authenticated with SigV4**. It cannot identify Oliver or enforce user-specific permissions, so an upstream authorization check is required before invoking it.
 - **Important distinction:** Because the API **cannot identify Oliver** from Gateway's shared IAM role, **Cedar at G1 must enforce Oliver's tool permission in this design** before the signed request is sent. An alternative trusted upstream authorization mechanism could be designed, but one is essential.
 - **Contrast with Pattern 1:** Pattern 1 has no user-specific restrictions for the shared knowledge. Pattern 5 restricts which human may invoke the IAM-backed tool, even though both use an IAM role downstream.
 
