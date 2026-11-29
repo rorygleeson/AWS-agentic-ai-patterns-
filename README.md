@@ -114,7 +114,7 @@ A **service account (M2M)** acts without a signed-in human. Automated applicatio
 
 ## 4. Architecture overview
 
-**Follow James's request:** James signs in to the **Enterprise AI Application** through Microsoft Entra ID and asks, “What's wrong with router R123 in Melbourne?” The application calls the managed **AgentCore Runtime API** using an Entra-issued **Runtime access token**. **AgentCore Runtime** runs the **agent**, which invokes the diagnostics tool through **AgentCore Gateway (G1)**. The **Network Operations API** independently enforces James's VIC-only permissions.
+**Follow James's request:** James signs in to the **Enterprise AI Application** through Microsoft Entra ID and asks, “What's wrong with router R123 in Melbourne?” The application calls the managed **AgentCore Runtime API** using an Entra-issued **Runtime access token**. **AgentCore Runtime** runs the **agent**, which invokes the diagnostics tool through **AgentCore Gateway (G1)**. **We preserve James's identity end to end because the Network Operations API authorizes access by user**: it must know James is calling to allow the diagnostics endpoint but restrict his results to **VIC**. The API derives his permitted state from his verified identity and passes that trusted context to PostgreSQL **row-level security (RLS)**, which filters the asset rows. **PostgreSQL does not need James's OAuth token itself.**
 
 ![James's end-to-end sign-in, Runtime access token, two OBO token exchanges, G1 authorization and Network Operations API response](docs/diagrams/james-high-level-obo-flow-v3.svg)
 
