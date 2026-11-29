@@ -100,13 +100,13 @@ The four types below are the **Gateway target types compared for this PoC**; AWS
 
 | Use case | Downstream authentication requirement | Target approach for this PoC | Why it matters |
 |---|---|---|---|
-| **Shared Knowledge (RAG)** | Agent's AWS IAM role; no individual user token | **Target type not yet selected** — IAM-authorized knowledge retrieval | OAuth outbound support is unnecessary for shared content. |
+| **Shared Knowledge (RAG)** | AWS IAM role; no individual user token | **AWS Lambda function target** | Lambda uses its IAM role to retrieve approved content from Amazon Bedrock Knowledge Bases. Gateway invokes the Lambda tool; outbound OAuth is unnecessary. |
 | **James's Network Operations diagnostics** | Delegated OAuth OBO token identifying James | **OpenAPI schema target** | Supports Gateway-managed token exchange; an Amazon API Gateway REST API stage target does not. |
 | **Entra Service Account health-summary analysis** | OAuth Client Credentials for Network Operations API endpoint 04 | **OpenAPI schema target** | Gateway needs an application token for the backend even when the caller is a service account. The direct AWS Service Account route also needs this backend authentication. |
 | **David's third-party NetworkMonitor alerts** | Vendor OAuth Authorization Code and consent | **OpenAPI schema target** | Supports a separately authorized vendor account. |
 | **Oliver's legacy Platform Health API** | IAM/SigV4; the API cannot identify Oliver | **OpenAPI schema target** (proposed; IAM/SigV4 outbound) | Gateway signs the backend request; a separate upstream user-level check restricts Oliver's tool access. |
 
-The target choices above are **proposed for this PoC**, not final implementation decisions. The Shared Knowledge target has not yet been selected. The exact integrations and permissions will be confirmed in the relevant access-pattern deep dives.
+These are our **selected target-type approaches for the PoC**; the remaining integration details, permissions and token flows will be validated in the relevant access-pattern deep dives. For Shared Knowledge, the selected target is an **AWS Lambda function target** that retrieves from Amazon Bedrock Knowledge Bases using AWS IAM.
 
 For the reasoning behind OpenAPI schema targets and the alternatives, see the **AgentCore Q&A** below.
 
@@ -128,6 +128,6 @@ They are valid AgentCore target types, but they do not offer the same Gateway-ma
 
 ### Is OpenAPI always the best target type?
 
-**No.** If we already have an MCP server, an **MCP servers target** may be appropriate and also supports these outbound OAuth flows. Oliver's IAM/SigV4-only API and the Shared Knowledge integration need their own target decisions; OAuth support alone does not determine the choice.
+**No.** If we already have an MCP server, an **MCP servers target** may be appropriate and also supports these outbound OAuth flows. Our Shared Knowledge use case deliberately uses an **AWS Lambda function target** because Lambda can retrieve from Amazon Bedrock Knowledge Bases using its IAM role, without outbound OAuth. Oliver's IAM/SigV4-only API has different requirements; OAuth support alone does not determine target choice.
 
 AWS references: [Gateway target types](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-targets-mcp.html) · [Outbound authorization options](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-outbound-auth.html) · [OpenAPI schema targets](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-schema-openapi.html).
