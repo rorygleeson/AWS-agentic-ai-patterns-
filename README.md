@@ -100,7 +100,7 @@ Taking these invocation methods into account, along with our **five users**, **t
 
 <a id="architecture-overview"></a>
 
-## 4. AWS architecture overview
+## 4. High-level architecture
 
 The diagram brings together the components used by our five patterns: **Microsoft Entra ID** for identity, the **Enterprise AI Application**, **AgentCore Runtime** for AI agent execution, **AgentCore Gateway** for MCP tool access, and the four downstream systems. Human users enter through the application; service accounts can invoke the agent or an MCP tool directly.
 
