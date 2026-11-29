@@ -40,6 +40,17 @@ This appendix covers **only** authorization for the fictional **Network Operatio
 
 The API must establish the database security context from **verified claims and server-side authorization**, never from an untrusted request header or a state chosen by the caller. RLS is defence in depth alongside API checks; it does not by itself hide disallowed response fields.
 
+## Why Cedar alone is not sufficient for this design
+
+**Cedar is a tool-authorization control, not an automatic substitute for downstream identity and data authorization.** A rule at G1 can check that James may invoke the diagnostics tool and can reject a request that explicitly asks for an unauthorized state. However:
+
+1. **The API still needs trusted caller context.** A successful Gateway tool authorization does not automatically provide the backend API with James's verified identity or his full entitlement set.
+2. **RLS needs a trusted state value.** PostgreSQL does not understand the Cedar decision or the OAuth token. The API must derive `VIC` from verified identity and server-side authorization, then establish the database restriction safely.
+3. **The API must protect every entry path.** If it relies only on Cedar, a direct or alternative invocation path that bypasses that Gateway decision could bypass the intended checks unless additional controls close those paths.
+4. **Endpoint, field and row checks are different.** Permission to call a diagnostics tool is not itself permission to see every endpoint, state or field returned by its backend.
+
+**Could a Cedar-first, service-identity architecture work?** Yes, if the API is deliberately built to trust a securely conveyed, tamper-resistant user/authorization context from an enforced upstream gateway, and no unchecked bypass path exists. That is a **different trust model**. Our chosen OBO flow instead lets the Network Operations API validate its own user-delegated token and calculate James's permissions independently; Cedar can remain an additional tool-level check.
+
 ### Example: James requests router R123
 
 1. James's Network Operations API token is validated and identifies his delegated user identity.
