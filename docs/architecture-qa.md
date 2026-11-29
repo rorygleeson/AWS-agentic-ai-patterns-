@@ -4,7 +4,7 @@
 
 ## Why two OBO exchanges?
 
-**First, is the MCP tool the same as the API?** The tool (for example, `get_diagnostics`) is an operation that **G1 exposes over MCP**. G1's **OpenAPI target configuration** maps that tool to the existing REST endpoint (`GET /assets/{id}/diagnostics`). The target is configuration, **not another backend API**. G1 authenticates and authorizes the MCP tool invocation; the Network Operations API separately authenticates and authorizes the resulting REST request.
+For the distinction between an MCP tool, its AgentCore Gateway target and the underlying REST API, see the [AgentCore Q&A](agentcore-deep-dive.md#is-an-mcp-tool-the-same-as-the-backend-api).
 
 **Q: Why are there two OAuth 2.0 On-Behalf-Of (OBO) exchanges?**  
 **A:** Our design crosses three independently protected resources: **AgentCore Runtime → G1 → Network Operations API**. James first has a token intended for Runtime. AgentCore Identity obtains a **G1-audience** token for the agent's tool call; then G1 obtains a **Network Operations API-audience** token for the final API call. G1 checks tool authorization using Cedar, and the API independently enforces James's regional and endpoint permissions. James still **signs in only once**.
@@ -36,28 +36,11 @@ If we use **only Runtime → G1 OBO**, G1 would need to forward its token to the
 **A:** **For our chosen trust boundaries, yes—although neither vendor prescribes exactly two OBO exchanges.** We trade additional token-exchange configuration for distinct resource audiences and independent authorization at G1 and the API. [AWS recommends OBO instead of token passthrough for production Gateway integrations](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-inbound-auth.html). [Microsoft Entra requires each OBO assertion to be intended for the confidential client redeeming it](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow), and [AgentCore Identity documents Microsoft-specific OBO support](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/on-behalf-of-token-exchange.html). Our design follows those documented principles; the precise Entra client registrations, delegated permissions and audience mappings will be specified in the technical appendix.
 
 **Q: Do the service accounts also use OBO?**  
-**A: No.** OBO represents a signed-in **human**. Our **Entra Service Account** uses OAuth 2.0 Client Credentials for application-only tokens, while the **AWS Service Account (using IAM Role)** invokes G2 using IAM/SigV4 and obtains a separate application token for the Network Operations API. Their configuration details belong in the [authentication appendix](#appendix-enterprise-ai-application-authentication).
+**A: No.** OBO represents a signed-in **human**. Our **Entra Service Account** uses OAuth 2.0 Client Credentials for application-only tokens, while the **AWS Service Account (using IAM Role)** invokes G2 using IAM/SigV4 and obtains a separate application token for the Network Operations API. Their Gateway access methods are explained in the [AgentCore deep dive](agentcore-deep-dive.md#invocation-methods).
 
-*The three invocation paths are shown in the mobile-readable architecture below. For the seven named callers and their G1/G2 connections, see the [caller-to-Gateway overview](diagrams/aws-agentcore-overview-mobile-v16.svg).*
+For the three invocation methods, see the [AgentCore deep dive](agentcore-deep-dive.md#invocation-methods).
 
 
-## Alternative — VPC PrivateLink and a Gateway with no inbound authentication
+## Other AgentCore Gateway alternatives
 
-**Q: Does AgentCore Gateway have to use OAuth/JWT or IAM authentication?**  
-**A: No.** AgentCore Gateway supports inbound authorizer type `NONE`, which performs **no authentication or authorization at the Gateway boundary**. This is supported by AWS, but **not selected for our enterprise PoC**: our design retains **G1 = Entra JWT** and **G2 = IAM/SigV4**, with Cedar tool authorization where appropriate.
-
-**Q: Could a `NONE` Gateway still be limited to approved VPCs?**  
-**A: Yes.** AWS PrivateLink provides an **interface VPC endpoint** for AgentCore Gateway. An **AWS Organizations Resource Control Policy (RCP)** can deny `bedrock-agentcore:InvokeGateway` when `aws:SourceVpc` or `aws:SourceVpce` is not approved. AWS explicitly says these RCPs apply to **all Gateway inbound types, including `NONE`**. The RCP is attached at the organization root, OU or account—not directly to the Gateway—and **sets a deny perimeter; it never grants access**. A resource-based policy can also be attached to an individual supported AgentCore resource. A VPC endpoint policy and endpoint security groups add further restrictions.
-
-**Q: Does an approved VPC make an unauthenticated Gateway secure for sensitive tools?**  
-**A: Not by itself.** A VPC restriction answers **“Where did this request come from?”**, not **“Who is calling?”** With `NONE`, a workload that can reach Gateway through an approved VPC endpoint may invoke its tools unless an additional trusted control blocks it. Sensitive tools therefore need suitable downstream authorization and/or an authentication/interceptor layer.
-
-**Important implementation consideration:** A strict VPC-only RCP will also block an AgentCore Runtime agent that invokes Gateway **outside the approved VPC path**. Runtime must be configured to reach Gateway through an approved interface VPC endpoint, or the perimeter design must explicitly account for that route. Test AWS-service/forward-access-session exceptions and CloudTrail data-event visibility before enforcing an RCP broadly.
-
-**Decision for this PoC:** Recognise **PrivateLink + RCP network restriction** as an optional additional enterprise control. Recognise **`NONE` + restricted network access** as a technically supported alternative, **not** a sixth access pattern and **not** a replacement for G1/G2 authentication in our chosen design.
-
-**AWS references:**
-- [Gateway inbound authorization, including `NONE` and its security considerations](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-inbound-auth.html)
-- [Resource control policies for AgentCore — VPC restriction and `NONE` applicability](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/resource-control-policies.html)
-- [AgentCore PrivateLink interface VPC endpoints and endpoint policies](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/vpc-interface-endpoints.html)
-- [AgentCore resource-based policies](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/resource-based-policies.html)
+Details of the optional **PrivateLink, VPC restrictions and Gateway inbound authentication type `NONE`** are now in the [AgentCore Q&A](agentcore-deep-dive.md#can-agentcore-gateway-be-accessed-privately-without-inbound-authentication). They are **not selected for our PoC**.
