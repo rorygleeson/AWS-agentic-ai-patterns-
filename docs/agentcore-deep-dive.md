@@ -15,9 +15,9 @@ This page explains the **AgentCore platform components** used in our solution an
 
 In our PoC, **G1** uses OAuth 2.0 access tokens and **G2** uses AWS IAM/SigV4. These are two authentication choices selected for our examples, not the only possible AgentCore configurations.
 
-## Three design choices — and how they relate to our patterns
+## How our AgentCore solution connects callers to downstream systems
 
-Our five patterns are driven by **what the downstream system needs to trust**. To implement each pattern in AgentCore, we make three related but different choices:
+Our five patterns are driven by **what the downstream system needs to trust**. In AgentCore, three parts of the connection explain how each use case works:
 
 | Design choice | Question it answers | Example from our PoC |
 |---|---|---|
