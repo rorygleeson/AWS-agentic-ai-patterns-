@@ -46,9 +46,7 @@ The **Network Operations API** is one API with four operations: asset status, di
 | <img src="docs/diagrams/icons/entra-service-account.svg" width="26" height="26" alt="entra-service-account icon"> **Entra Service Account (M2M)** | **Uses AI** to analyse the health summary, so this service account invokes AgentCore Runtime to access the agent; no human signs in. |
 | <img src="docs/diagrams/icons/aws-service-account.svg" width="26" height="26" alt="aws-service-account icon"> **AWS Service Account (using IAM Role, M2M)** | **Does not use AI**, so it bypasses the agent and uses **MCP** to invoke the health-summary tool directly through AgentCore Gateway, authenticated with **AWS IAM/SigV4**. |
 
-**Default deny:** Access not explicitly shown is denied. James is restricted to **VIC**, Emma can see only basic asset-status fields, and both service accounts can use **health summary (04)** only. A service account runs without a human signing in.
-
-For the four REST paths, caller-by-caller authorization, denied-case tests and PostgreSQL RLS, see the dedicated [**Network Operations API access appendix**](docs/network-api-access-appendix.md).
+For more detail on **Network Operations API access restrictions**, endpoint permissions and how **PostgreSQL row-level security (RLS)** enforces state-based data access, see the [**Network Operations API access appendix**](docs/network-api-access-appendix.md).
 
 
 ## 3. Five access patterns for connected systems
