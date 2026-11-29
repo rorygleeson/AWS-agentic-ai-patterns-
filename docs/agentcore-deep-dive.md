@@ -94,7 +94,7 @@ This is a different decision from whether the caller needs AI: **Runtime** is us
 | [Amazon API Gateway REST API stage target](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-api-gateway.html) | No | No | No |
 | [AWS Lambda function target](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-add-target-lambda.html) | No | No | No |
 
-The four types below are the **Gateway target types compared for this PoC**; AWS supports additional target types. Each name links to its AWS documentation. The next table uses these **same names**, so you can see which type each pattern proposes.
+The four types below are the **Gateway target types compared for this PoC**; AWS supports additional target types. Each name links to its AWS documentation. The next table uses these **same names**, so you can see which target type each use case proposes.
 
 ### How target choice affects our use cases
 
@@ -106,11 +106,28 @@ The four types below are the **Gateway target types compared for this PoC**; AWS
 | **David's third-party NetworkMonitor alerts** | Vendor OAuth Authorization Code and consent | **OpenAPI schema target** | Supports a separately authorized vendor account. |
 | **Oliver's legacy Platform Health API** | IAM/SigV4; the API cannot identify Oliver | **OpenAPI schema target** (proposed; IAM/SigV4 outbound) | Gateway signs the backend request; a separate upstream user-level check restricts Oliver's tool access. |
 
-In the use-case table, **OpenAPI schema target** means the same target type as the linked first row above; it is not a different integration. The Shared Knowledge use case's target has not yet been chosen.
+The target choices above are **proposed for this PoC**, not final implementation decisions. The Shared Knowledge target has not yet been selected. The exact integrations and permissions will be confirmed in the relevant access-pattern deep dives.
 
-These are **proposed implementation choices**, not a claim that OpenAPI is the only valid integration for every use case. For example, an appropriately designed **MCP server target** also supports outbound OAuth. We will validate the exact target configuration, token exchanges, and permissions in each pattern's implementation deep dive.
+For the reasoning behind OpenAPI schema targets and the alternatives, see the **AgentCore Q&A** below.
 
-**Important:** An **OpenAPI target is not itself an MCP server**. Gateway translates the OpenAPI-defined operations into MCP tools for its callers. An external MCP server is a different target type, but both can support these OAuth outbound options. The exact target, token-exchange configuration, user-consent lifecycle and applicable AWS limitations must be validated during implementation.
+## AgentCore Q&A
 
-AWS references: [Gateway outbound authorization matrix](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-outbound-auth.html) · [OpenAPI targets](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-schema-openapi.html) · [MCP server targets](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-MCPservers.html).
+### Why are we proposing OpenAPI schema targets for several use cases?
 
+Our Network Operations and NetworkMonitor integrations are **REST APIs**. An OpenAPI schema can describe their operations, and AgentCore Gateway can expose those operations as MCP tools to an AI agent or direct tool caller. We can reuse an existing REST API rather than building and operating a separate MCP server just to expose it.
+
+For James, the Entra Service Account and David, another key reason is that OpenAPI schema targets support the relevant **outbound OAuth** flows: token exchange (OBO), Client Credentials and Authorization Code, respectively.
+
+### Does using an OpenAPI schema target mean the backend must be an MCP server?
+
+**No.** The backend remains a REST API. AgentCore Gateway exposes MCP tools to callers and translates tool requests into API requests. An **MCP servers target** is a separate option for connecting an existing MCP server.
+
+### Why not use a native Amazon API Gateway REST API stage target or AWS Lambda function target?
+
+They are valid AgentCore target types, but they do not offer the same Gateway-managed outbound OAuth flows as OpenAPI schema targets. That matters to our OAuth-based use cases. Their suitability still depends on the backend integration and authentication requirements.
+
+### Is OpenAPI always the best target type?
+
+**No.** If we already have an MCP server, an **MCP servers target** may be appropriate and also supports these outbound OAuth flows. Oliver's IAM/SigV4-only API and the Shared Knowledge integration need their own target decisions; OAuth support alone does not determine the choice.
+
+AWS references: [Gateway target types](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-targets-mcp.html) · [Outbound authorization options](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-outbound-auth.html) · [OpenAPI schema targets](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-schema-openapi.html).
