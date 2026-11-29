@@ -125,7 +125,7 @@ The overview and James flow above describe the two audience-specific OBO exchang
 
 *Placeholder — permitted and denied scenarios, expected results and evidence to capture.*
 
-## Pattern 5 — Service Account using AWS IAM Role (SigV4)
+## Pattern 5 — User-specific authorization for an IAM-protected API
 
 ### Overview
 
