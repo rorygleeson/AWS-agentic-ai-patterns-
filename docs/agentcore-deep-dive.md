@@ -94,17 +94,21 @@ This is a different decision from whether the caller needs AI: **Runtime** is us
 | [Amazon API Gateway REST API stage target](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-api-gateway.html) | No | No | No |
 | [AWS Lambda function target](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-add-target-lambda.html) | No | No | No |
 
-The four types below are the **Gateway target types compared for this PoC**; AWS supports additional target types. Each name links to its AWS documentation. The next table uses these **same names**, so you can see which type each pattern proposes.\n\n### How target choice affects our five use cases
+The four types below are the **Gateway target types compared for this PoC**; AWS supports additional target types. Each name links to its AWS documentation. The next table uses these **same names**, so you can see which type each pattern proposes.
+
+### How target choice affects our five use cases
 
 | Pattern and use case | Downstream authentication requirement | Target approach for this PoC | Why it matters |
 |---|---|---|---|
 | **1 — Shared Knowledge (RAG)** | Agent's AWS IAM role; no individual user token | **Target type not yet selected** — IAM-authorized knowledge retrieval | OAuth outbound support is unnecessary for shared content. |
-| **2 — James's Network Operations diagnostics** | Delegated OAuth OBO token identifying James | **OpenAPI schema target** | Supports Gateway-managed token exchange; a native API Gateway REST-stage target does not. |
+| **2 — James's Network Operations diagnostics** | Delegated OAuth OBO token identifying James | **OpenAPI schema target** | Supports Gateway-managed token exchange; an Amazon API Gateway REST API stage target does not. |
 | **3 — Entra Service Account health-summary analysis** | OAuth Client Credentials for Network Operations API endpoint 04 | **OpenAPI schema target** | Gateway needs an application token for the backend even when the caller is a service account. The direct AWS Service Account route also needs this backend authentication. |
 | **4 — David's third-party NetworkMonitor alerts** | Vendor OAuth Authorization Code and consent | **OpenAPI schema target** | Supports a separately authorized vendor account. |
 | **5 — Oliver's legacy Platform Health API** | IAM/SigV4; the API cannot identify Oliver | **OpenAPI schema target** (proposed; IAM/SigV4 outbound) | Gateway signs the backend request; a separate upstream user-level check restricts Oliver's tool access. |
 
-In the use-case table, **OpenAPI schema target** means the same target type as the linked first row above; it is not a different integration. Pattern 1's target has not yet been chosen.\n\nThese are **proposed implementation choices**, not a claim that OpenAPI is the only valid integration for every use case. For example, an appropriately designed **MCP server target** also supports outbound OAuth. We will validate the exact target configuration, token exchanges, and permissions in each pattern's implementation deep dive.
+In the use-case table, **OpenAPI schema target** means the same target type as the linked first row above; it is not a different integration. Pattern 1's target has not yet been chosen.
+
+These are **proposed implementation choices**, not a claim that OpenAPI is the only valid integration for every use case. For example, an appropriately designed **MCP server target** also supports outbound OAuth. We will validate the exact target configuration, token exchanges, and permissions in each pattern's implementation deep dive.
 
 **Important:** An **OpenAPI target is not itself an MCP server**. Gateway translates the OpenAPI-defined operations into MCP tools for its callers. An external MCP server is a different target type, but both can support these OAuth outbound options. The exact target, token-exchange configuration, user-consent lifecycle and applicable AWS limitations must be validated during implementation.
 
