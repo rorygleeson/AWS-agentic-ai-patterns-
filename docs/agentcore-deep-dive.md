@@ -11,7 +11,7 @@ This page explains the **AgentCore platform components** used in our solution an
 | **AgentCore Runtime** | Runs the AI agent when the caller needs reasoning, natural-language responses or tool selection. |
 | **AgentCore Gateway** | Exposes connected tools using MCP and controls inbound tool access. Callers can use it through an agent or invoke its tools directly. |
 | **MCP tools** | Named operations (for example, retrieve a health summary or run diagnostics) exposed by Gateway and mapped to downstream services. |
-| **Downstream systems** | The actual APIs and knowledge base. They enforce their own authentication and permissions; Gateway access alone does not grant backend access. |
+| **Downstream systems** | The APIs and knowledge bases our agents access through **AgentCore Gateway targets**. These systems enforce their own authentication and permissions; Gateway access alone does not grant backend access. |
 
 In our PoC, **G1** uses OAuth 2.0 access tokens and **G2** uses AWS IAM/SigV4. These are two authentication choices selected for our examples, not the only possible AgentCore configurations.
 
