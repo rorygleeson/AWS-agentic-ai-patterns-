@@ -108,7 +108,9 @@ For a high-level introduction to **Amazon Bedrock AgentCore** and its main compo
 
 ![AWS AgentCore architecture showing the human and service-account paths and downstream systems](docs/diagrams/aws-agentcore-architecture-mobile-v7.svg)
 
-**Two Gateway configurations:** The service-account paths in the lower half of the diagram show why we use two configurations: **G1 for OAuth 2.0-authenticated tool access** when an AI agent is used, and **G2 for AWS IAM/SigV4-authenticated direct MCP tool access** without an AI agent. Both gateways expose tools; neither replaces the downstream API's own authentication and authorization.
+**Why two service-account paths?** The Entra Service Account needs **AI to analyse** the health summary, so it invokes **AgentCore Runtime** and the agent uses MCP tools through **Gateway G1**. The AWS Service Account already knows which tool to call, so it **bypasses Runtime** and invokes the MCP tool directly through **Gateway G2**.
+
+**Why two Gateway configurations?** The callers authenticate differently: **G1 uses OAuth 2.0** and **G2 uses AWS IAM/SigV4** in this design. The choice of Gateway authentication is separate from whether AI is needed. Both paths still reach the same Network Operations API, which applies its own permissions.
 
 **Security boundaries:** AgentCore validates access to agents and tools. **Cedar** can restrict which users invoke particular tools. Connected APIs still check the identity and permissions appropriate to each system; the Network Operations API also supplies trusted state restrictions to **PostgreSQL RLS**.
 
