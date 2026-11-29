@@ -38,7 +38,7 @@ This appendix covers **only** authorization for the fictional **Network Operatio
 | **Network Operations API authorization** | Maps the verified caller to allowed **endpoint IDs**, permitted **states** and permitted **response fields**. Rejects forbidden operations and ensures restricted fields are not returned. |
 | **PostgreSQL RLS** | Independently constrains asset rows to the **trusted state context** set by the API, for example `VIC` for James. It does not validate OAuth tokens itself. |
 
-The API must establish the database security context from **verified claims and server-side authorization**, never from an untrusted request header or a state chosen by the caller. RLS is defence in depth alongside API checks; it does not by itself hide disallowed response fields.
+**For user-specific state restrictions, authenticate the caller first.** The API validates the user's API-audience token, maps the verified identity to allowed states using server-side entitlements, and sets the database's trusted RLS context. **RLS does not authenticate the human or read the OAuth token itself.** Service-account or database-role-based RLS designs can use other trusted identity contexts; a human sign-in is not a universal PostgreSQL RLS requirement. Never trust a caller-supplied state header. RLS is defence in depth alongside API checks; it does not by itself hide disallowed response fields.
 
 ## Why Cedar alone is not sufficient for this design
 
