@@ -108,7 +108,7 @@ For a high-level introduction to **Amazon Bedrock AgentCore** and its main compo
 
 ![AWS AgentCore architecture showing the human and service-account paths and downstream systems](docs/diagrams/aws-agentcore-architecture-mobile-v7.svg)
 
-**Why two service-account paths?** The Entra Service Account needs **AI to analyse** the health summary, so it invokes **AgentCore Runtime** and the agent uses MCP tools through **Gateway G1**. The AWS Service Account already knows which tool to call, so it **bypasses Runtime** and invokes the MCP tool directly through **Gateway G2**.
+**Why two service-account paths?** The Entra Service Account needs **AI to analyse** the health summary, so it invokes **AgentCore Runtime** and the agent uses MCP tools through **Gateway G1**. The AWS Service Account **does not need AI** because it already knows which tool to call, so it **bypasses Runtime** and invokes the MCP tool directly through **Gateway G2**.
 
 **Why two Gateway configurations?** Because the patterns we've chosen to demonstrate use **two different ways to authenticate to MCP tools**: OAuth 2.0 for G1 and AWS IAM/SigV4 for G2. Each Gateway configuration accepts one inbound authentication method, so our PoC uses two. This is separate from the choice to use AI Runtime or call a tool directly. For the reasoning behind these choices, see the [AgentCore deep dive — why we use two Gateway configurations](docs/agentcore-deep-dive.md#why-we-use-two-gateway-configurations).
 
