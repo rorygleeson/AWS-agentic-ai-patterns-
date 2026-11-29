@@ -74,7 +74,7 @@ A **service account (M2M)** acts without a signed-in human. Automated applicatio
 
 **Example — Shared Knowledge (RAG):** Emma asks, “What's the approved outage procedure?” The agent uses its authorized IAM role to retrieve documents from **Amazon Bedrock Knowledge Bases**. All five signed-in human users can access the same approved knowledge.
 
-**Why this is distinct:** The data is deliberately **shared**, so the workload role is sufficient for downstream authentication and authorization. In **Pattern 5**, an IAM role also authenticates to the final API, but **only Oliver** may use that tool; an upstream Cedar permission check is therefore essential. **RAG is the example, not the authentication mechanism.**
+**Why this pattern?** The approved knowledge is deliberately **shared** among all five human users. The downstream service authorizes the agent's AWS IAM workload role, so it does not need each person's identity or an OAuth OBO token. **RAG is the example, not the authentication mechanism.**
 
 [Pattern 1 implementation deep dive (planned)](docs/access-patterns/pattern-1-rag.md).
 
