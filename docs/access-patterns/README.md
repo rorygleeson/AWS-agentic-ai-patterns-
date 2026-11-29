@@ -39,8 +39,8 @@ The **three invocation methods** explain how callers reach AgentCore. The **five
 
 - **Identity used downstream:** Gateway's AWS IAM role, used to sign the backend API request with SigV4.
 - **Example:** Oliver asks for Platform Health information. Cedar at G1 checks his tool permission, and Gateway invokes the IAM-protected Platform Health API.
-- **Why:** The existing API trusts an IAM role rather than a delegated human OAuth token.
-- **Important distinction:** The API authenticates the Gateway service identity, so an upstream check must ensure only authorized users can invoke that tool.
+- **Why:** Not all APIs support OAuth. This **legacy Platform Health API** accepts IAM/SigV4 instead. Its signature identifies Gateway's IAM role, not Oliver.
+- **Important distinction:** Because the API **cannot identify Oliver** from Gateway's shared IAM role, **Cedar at G1 must enforce Oliver's tool permission in this design** before the signed request is sent. An alternative trusted upstream authorization mechanism could be designed, but one is essential.
 
 ---
 
