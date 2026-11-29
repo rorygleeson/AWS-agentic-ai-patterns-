@@ -126,6 +126,11 @@ For the reasoning behind OpenAPI schema targets and the alternatives, see the **
 
 ## AgentCore Q&A
 
+### Is an MCP tool the same as the backend API?
+
+**No.** For example, `get_diagnostics` is an MCP tool exposed by **AgentCore Gateway G1**. Its **OpenAPI schema target** maps that tool to an existing REST operation such as `GET /assets/{id}/diagnostics`. The Gateway target is integration configuration, **not another backend API**. Gateway checks access to the tool; the Network Operations API separately checks access to its REST endpoint.
+
+
 ### Why are we proposing OpenAPI schema targets for several use cases?
 
 Our Network Operations and NetworkMonitor integrations are **REST APIs**. An OpenAPI schema can describe their operations, and AgentCore Gateway can expose those operations as MCP tools to an AI agent or direct tool caller. We can reuse an existing REST API rather than building and operating a separate MCP server just to expose it.
@@ -160,3 +165,24 @@ They are valid AgentCore target types, but they do not offer the same Gateway-ma
 **No.** If we already have an MCP server, an **MCP servers target** may be appropriate and also supports these outbound OAuth flows. Our Shared Knowledge use case uses the native **Amazon Bedrock Managed Knowledge Bases connector target**, which exposes retrieval tools without custom Lambda code and uses IAM-based outbound access. Oliver's IAM/SigV4-only API has different requirements; OAuth support alone does not determine target choice.
 
 AWS references: [Gateway target types](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-targets-mcp.html) · [Outbound authorization options](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-outbound-auth.html) · [OpenAPI schema targets](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-schema-openapi.html).
+
+### Can AgentCore Gateway be accessed privately without inbound authentication?
+
+**Q: Does AgentCore Gateway have to use OAuth/JWT or IAM authentication?**  
+**A: No.** AgentCore Gateway supports inbound authorizer type `NONE`, which performs **no authentication or authorization at the Gateway boundary**. This is supported by AWS, but **not selected for our enterprise PoC**: our design retains **G1 = Entra JWT** and **G2 = IAM/SigV4**, with Cedar tool authorization where appropriate.
+
+**Q: Could a `NONE` Gateway still be limited to approved VPCs?**  
+**A: Yes.** AWS PrivateLink provides an **interface VPC endpoint** for AgentCore Gateway. An **AWS Organizations Resource Control Policy (RCP)** can deny `bedrock-agentcore:InvokeGateway` when `aws:SourceVpc` or `aws:SourceVpce` is not approved. AWS explicitly says these RCPs apply to **all Gateway inbound types, including `NONE`**. The RCP is attached at the organization root, OU or account—not directly to the Gateway—and **sets a deny perimeter; it never grants access**. A resource-based policy can also be attached to an individual supported AgentCore resource. A VPC endpoint policy and endpoint security groups add further restrictions.
+
+**Q: Does an approved VPC make an unauthenticated Gateway secure for sensitive tools?**  
+**A: Not by itself.** A VPC restriction answers **“Where did this request come from?”**, not **“Who is calling?”** With `NONE`, a workload that can reach Gateway through an approved VPC endpoint may invoke its tools unless an additional trusted control blocks it. Sensitive tools therefore need suitable downstream authorization and/or an authentication/interceptor layer.
+
+**Important implementation consideration:** A strict VPC-only RCP will also block an AgentCore Runtime agent that invokes Gateway **outside the approved VPC path**. Runtime must be configured to reach Gateway through an approved interface VPC endpoint, or the perimeter design must explicitly account for that route. Test AWS-service/forward-access-session exceptions and CloudTrail data-event visibility before enforcing an RCP broadly.
+
+**Decision for this PoC:** Recognise **PrivateLink + RCP network restriction** as an optional additional enterprise control. Recognise **`NONE` + restricted network access** as a technically supported alternative, **not** a sixth access pattern and **not** a replacement for G1/G2 authentication in our chosen design.
+
+**AWS references:**
+- [Gateway inbound authorization, including `NONE` and its security considerations](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-inbound-auth.html)
+- [Resource control policies for AgentCore — VPC restriction and `NONE` applicability](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/resource-control-policies.html)
+- [AgentCore PrivateLink interface VPC endpoints and endpoint policies](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/vpc-interface-endpoints.html)
+- [AgentCore resource-based policies](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/resource-based-policies.html)
