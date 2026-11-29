@@ -38,7 +38,7 @@ If we use **only Runtime → G1 OBO**, G1 would need to forward its token to the
 **Q: Do the service accounts also use OBO?**  
 **A: No.** OBO represents a signed-in **human**. Our **Entra Service Account** uses OAuth 2.0 Client Credentials for application-only tokens, while the **AWS Service Account (using IAM Role)** invokes G2 using IAM/SigV4 and obtains a separate application token for the Network Operations API. Their configuration details belong in the [authentication appendix](#appendix-enterprise-ai-application-authentication).
 
-*The three invocation paths are shown in the mobile-readable architecture below. For the seven named callers and their G1/G2 connections, see the [caller-to-Gateway overview](docs/diagrams/aws-agentcore-overview-mobile-v16.svg).*
+*The three invocation paths are shown in the mobile-readable architecture below. For the seven named callers and their G1/G2 connections, see the [caller-to-Gateway overview](diagrams/aws-agentcore-overview-mobile-v16.svg).*
 
 
 ## Alternative — VPC PrivateLink and a Gateway with no inbound authentication
