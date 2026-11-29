@@ -41,6 +41,7 @@ The **three invocation methods** explain how callers reach AgentCore. The **five
 - **Example:** Oliver asks for Platform Health information. Cedar at G1 checks his tool permission, and Gateway invokes the IAM-protected Platform Health API.
 - **Why:** Not all APIs support OAuth. This **legacy Platform Health API** accepts IAM/SigV4 instead. Its signature identifies Gateway's IAM role, not Oliver.
 - **Important distinction:** Because the API **cannot identify Oliver** from Gateway's shared IAM role, **Cedar at G1 must enforce Oliver's tool permission in this design** before the signed request is sent. An alternative trusted upstream authorization mechanism could be designed, but one is essential.
+- **Contrast with Pattern 1:** Pattern 1 has no user-specific restrictions for the shared knowledge. Pattern 5 restricts which human may invoke the IAM-backed tool, even though both use an IAM role downstream.
 
 ---
 
