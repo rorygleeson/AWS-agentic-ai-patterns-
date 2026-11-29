@@ -25,6 +25,18 @@ The **three invocation methods** explain how callers reach AgentCore. The **five
 - **Do these tokens grant access to VIC records?** No. A correctly issued access token proves identity and can carry delegated scopes; the API still checks James's endpoint, region and field entitlements and supplies a trusted VIC restriction to PostgreSQL RLS.
 - **Further detail:** [Architecture Q&A — why two OBO exchanges?](../architecture-qa.md#why-two-obo-exchanges) and [Network Operations API access appendix](../network-api-access-appendix.md).
 
+### James's end-to-end OBO token journey
+
+James signs in to the **Enterprise AI Application** through Microsoft Entra ID and asks, “What's wrong with router R123 in Melbourne?” The application invokes **AgentCore Runtime**, where the agent selects the diagnostics MCP tool exposed through **Gateway G1**. The **Network Operations API** must independently recognize James to enforce his endpoint and VIC-only entitlements.
+
+![James's sign-in, Runtime access token, two OBO exchanges, Gateway authorization and Network Operations API response](../diagrams/james-high-level-obo-flow-v3.svg)
+
+**Following the tokens:** At sign-in, the application receives an **ID token** for its login session and a separate **Runtime-audience access token** for calling Runtime. It sends the access token, not the ID token, to Runtime. In this solution, **OBO #1** obtains a **G1-audience access token** for invoking the MCP tool; **OBO #2** obtains a **Network Operations API-audience token** for the final REST request. These tokens represent James but are issued for different protected resources. Each receiving service validates its own token.
+
+**Enforcing the VIC restriction:** Cedar can check whether James may invoke the tool, but the Network Operations API independently verifies James, determines his permitted state from server-side entitlements and supplies a trusted VIC context to **PostgreSQL RLS**. PostgreSQL does not receive or validate James's OAuth token.
+
+[Detailed two-OBO rationale and alternatives](../architecture-qa.md#why-two-obo-exchanges) · [Enterprise AI Application sign-in](../enterprise-ai-application-authentication.md).
+
 ## Pattern 3 — Service Account (M2M) using OAuth 2.0 Client Credentials
 
 - **Identity used downstream:** An application-only OAuth token representing the authorized service account rather than a person.
