@@ -106,11 +106,11 @@ The diagram brings together the components used by our five patterns: **Microsof
 
 For a high-level introduction to **Amazon Bedrock AgentCore** and its main components, see the [AgentCore deep dive — components at a glance](docs/agentcore-deep-dive.md#agentcore-components-at-a-glance).
 
-![AWS AgentCore architecture showing the human and service-account paths and downstream systems](docs/diagrams/aws-agentcore-architecture-mobile-v7.svg)
+![AWS AgentCore architecture showing the human and service-account paths and downstream systems](docs/diagrams/aws-agentcore-architecture-mobile-v8.svg)
 
 **Why two service-account paths?** The Entra Service Account needs **AI to analyse** the health summary, so it invokes **AgentCore Runtime** and the agent uses MCP tools through **Gateway G1**. The AWS Service Account **does not need AI** because it already knows which tool to call, so it **bypasses Runtime** and invokes the MCP tool directly through **Gateway G2**.
 
-**Why two Gateway configurations?** Our PoC includes patterns with different authentication requirements. For example, the **Entra Service Account uses OAuth 2.0**, while the **AWS Service Account uses IAM/SigV4**. Because each Gateway accepts one inbound authentication configuration, we use two. See the [AgentCore deep dive](docs/agentcore-deep-dive.md#why-we-use-two-gateway-configurations) for details.
+**Why two Gateway configurations?** Our PoC includes patterns with different authentication requirements. For example, the **Entra Service Account uses OAuth 2.0**, while the **AWS Service Account uses IAM/SigV4**. Because each Gateway accepts one inbound authentication configuration, we use **two Gateways in total: G1 and G2**. **G1 is shown twice in the diagram because it is shared by human users and the Entra Service Account.** See the [AgentCore deep dive](docs/agentcore-deep-dive.md#why-we-use-two-gateway-configurations) for details.
 
 **Security boundaries:** AgentCore validates access to agents and tools. **Cedar** can restrict which users invoke particular tools. Connected APIs still check the identity and permissions appropriate to each system; the Network Operations API also supplies trusted state restrictions to **PostgreSQL RLS**.
 
