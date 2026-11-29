@@ -90,13 +90,13 @@ Taking these invocation methods into account, along with our **five users**, **t
 
 ### Pattern 5 — Service Account using AWS IAM Role (SigV4)
 
-**Example:** Oliver asks, “Is our platform healthy?” **Cedar at G1** confirms he may invoke the Platform Health tool. Gateway then calls the **Platform Health API** using its **service identity (AWS IAM role)** and a **SigV4-signed request**. The API authenticates the IAM role, **not Oliver's Entra identity**.
+**Example:** Oliver asks, “Is our platform healthy?” **Cedar** checks that Oliver is allowed to use the Platform Health tool. The tool calls the **legacy Platform Health API** using an **AWS IAM role and SigV4**, so the API authenticates the service identity rather than Oliver personally.
 
-**Why this pattern?** Not every API supports OAuth. Our **legacy Platform Health API** uses **IAM/SigV4**, so it authenticates Gateway's AWS IAM role and **cannot tell which human, such as Oliver, requested the operation** from that signature. Without an upstream user-level check, anyone authorized to use that shared Gateway route could potentially invoke the tool. **Cedar at G1 is the mandatory upstream control in this design**: it checks Oliver's permission before Gateway calls the legacy API. **Unlike Pattern 1**, which deliberately provides the same shared knowledge to all five users, Pattern 5 **requires user-specific tool authorization** before the shared IAM role is used. The native AgentCore API Gateway REST-stage target requires a public **endpoint type**, but API methods remain IAM-protected—it does **not** imply anonymous access.
+**Why this pattern?** The legacy API does not support OAuth or recognize individual users. Because **only Oliver** is permitted to use it, we need **Cedar to enforce his permission before the API is called**. This is what distinguishes Pattern 5 from **Pattern 1**: both use an AWS IAM role downstream, but Pattern 1 gives all five users access to shared knowledge, whereas Pattern 5 needs an **additional user-specific authorization check**.
 
 [Pattern 5 deep dive](docs/access-patterns/README.md#pattern-5--service-account-using-aws-iam-role-sigv4).
 
-*Scope note: These five patterns reflect the authentication and authorization choices in this example solution. They are not an exhaustive list; other valid approaches and combinations are possible depending on the application, identity provider and downstream system.*
+*cope note: These five patterns reflect the authentication and authorization choices in this example solution. They are not an exhaustive list; other valid approaches and combinations are possible depending on the application, identity provider and downstream system.*
 
 <a id="architecture-overview"></a>
 
