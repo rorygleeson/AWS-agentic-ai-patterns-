@@ -19,7 +19,11 @@ The **three invocation methods** explain how callers reach AgentCore. The **five
 - **Example:** James asks for router diagnostics; Network Operations API recognizes him and restricts results to VIC. Sarah has national access, while Emma cannot invoke diagnostics.
 - **Why:** The API makes user-specific endpoint, state and field authorization decisions. OBO preserves user identity across token-audience boundaries.
 - **Additional controls:** Cedar may authorize the tool at G1; the API authorizes data independently and supplies trusted state context for PostgreSQL RLS. Cedar alone does not automatically convey the verified user to the API.
-- **Reference:** [Network Operations API access appendix](../network-api-access-appendix.md).
+- **Why exchange tokens if OBO preserves identity?** OBO does more than carry James's identity. Each protected resource must receive a valid **access token issued for that resource's audience**. A token intended for AgentCore Runtime is not automatically valid for Gateway or the Network Operations API. The exchange produces a new audience-specific token that still represents James, instead of treating a Runtime token as a reusable credential everywhere.
+- **Why two exchanges in this design?** There are three separately protected resources: **Runtime → Gateway G1 → Network Operations API**. Exchange 1 provides a G1-audience token for the tool invocation; exchange 2 provides a Network Operations API-audience delegated token for the REST request. James signs in once, and the API can independently validate his identity and authorized scopes.
+- **Why not just one exchange?** Other architectures can use one. Here, G1 must authenticate the MCP call, while its OpenAPI target must separately authenticate to the final OAuth-protected API. Using application-only credentials for the final call would hide James's verified identity from the API unless a different trusted identity-propagation mechanism were added.
+- **Do these tokens grant access to VIC records?** No. A correctly issued access token proves identity and can carry delegated scopes; the API still checks James's endpoint, region and field entitlements and supplies a trusted VIC restriction to PostgreSQL RLS.
+- **Further detail:** [Architecture Q&A — why two OBO exchanges?](../architecture-qa.md#why-two-obo-exchanges) and [Network Operations API access appendix](../network-api-access-appendix.md).
 
 ## Pattern 3 — Service Account (M2M) using OAuth 2.0 Client Credentials
 
