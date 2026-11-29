@@ -2,21 +2,21 @@
 
 Agentic AI introduces a difficult enterprise architecture challenge: **an agent may need to access several systems, but each system can authenticate callers differently and enforce different permissions**. Preserving a person's identity, allowing a service account to act independently, and obtaining third-party consent are not the same problem.
 
-**The objective of this project is to identify, explain and standardise these common authentication and authorization approaches into reusable AgentCore architecture patterns.** We use one fictional enterprise application, four end systems and seven callers to show when each pattern applies—and how to prevent unauthorized access.
+**The objective of this project is to identify, explain and standardise these common authentication and authorization approaches into reusable AgentCore architecture patterns.** We use one fictional enterprise application, four downstream systems and seven callers to show when each pattern applies—and how to prevent unauthorized access.
 
 ![High-level AgentCore overview: five human users, two service accounts, Enterprise AI Application, AgentCore and four downstream systems](docs/diagrams/agentcore-access-overview-clean-v9.svg)
 
 *At a glance: five human users and two service accounts reach four downstream systems through different AgentCore paths. Exact caller permissions appear in Section 2; the detailed AWS architecture appears in Section 4.*
 
-**Why do we need different access patterns?** Because the end systems trust **different identities**: some need the signed-in person, some need a service account, some require separate authorization from an external provider, and some accept an AWS IAM role. One token or service account cannot safely satisfy all of those requirements.
+**Why do we need different access patterns?** Because the downstream systems trust **different identities**: some need the signed-in person, some need a service account, some require separate authorization from an external provider, and some accept an AWS IAM role. One token or service account cannot safely satisfy all of those requirements.
 
-**How to read this guide:** Meet the **four end systems**, then see the **seven callers** and their exact permissions. Explore the **five access patterns** and then the **AWS architecture**, each with a concrete example. Detailed configuration and technical explanations are linked in the [deep dives](docs/README.md).
+**How to read this guide:** Meet the **four downstream systems**, then see the **seven callers** and their exact permissions. Explore the **five access patterns** and then the **AWS architecture**, each with a concrete example. Detailed configuration and technical explanations are linked in the [deep dives](docs/README.md).
 
 **Key distinction:** Three **invocation methods** describe how people or service accounts reach AgentCore; five **access patterns** describe how downstream systems authorize access. Signing into the Enterprise AI Application **never** grants automatic access to every connected system.
 
 ## 1. End systems
 
-These are the **four systems** our AgentCore tools connect to. They have different authentication and authorization requirements, which drive the five access patterns in Section 3.
+These are the **four downstream systems** (also called end systems) our AgentCore tools connect to. They have different authentication and authorization requirements, which drive the five access patterns in Section 3.
 
 ![Four downstream systems: shared RAG, enterprise Network Operations API, external NetworkMonitor, and internal Platform Health API](docs/diagrams/four-end-systems-consistent.svg)
 
@@ -39,12 +39,12 @@ The **Network Operations API** is one API with four operations: asset status, di
 | Caller | Why included |
 |---|---|
 | <img src="docs/diagrams/icons/sarah.svg" width="26" height="26" alt="sarah icon"> **Sarah — National Admin** | Network Operations API access across all states. |
-| <img src="docs/diagrams/icons/james.svg" width="26" height="26" alt="james icon"> **James — VIC Engineer** | We include James to demonstrate **row-level security (RLS) and its link to authentication**. He uses the same endpoints as Sarah (**01–03**), but the API must identify him to restrict his records to **VIC**. This is why Pattern 2 preserves his identity using OBO. |
+| <img src="docs/diagrams/icons/james.svg" width="26" height="26" alt="james icon"> **James — VIC Engineer** | We include James to demonstrate **row-level security (RLS) and its link to authentication**. He uses the same endpoints as Sarah (**01–03**), but the API must identify him to restrict his records to **VIC**. This is why Pattern 2 preserves his identity using **OAuth 2.0 On-Behalf-Of (OBO)**. |
 | <img src="docs/diagrams/icons/emma.svg" width="26" height="26" alt="emma icon"> **Emma — Service Desk** | Demonstrates **endpoint-level authorization**: Emma may call **01 Asset status only**, not diagnostics (02), ticket creation (03) or health summary (04). Her status response also contains basic fields only. |
 | <img src="docs/diagrams/icons/david.svg" width="26" height="26" alt="david icon"> **David — Network Monitoring Analyst** | David is an internal employee using **NetworkMonitor, a third-party provider (3PP) operated by an external company**. He must authorize his vendor account separately using **the vendor's OAuth**, not our corporate Entra authorization. |
 | <img src="docs/diagrams/icons/oliver.svg" width="26" height="26" alt="oliver icon"> **Oliver — Platform Analyst** | Unlike the shared knowledge available to **all five users (as per Pattern 1)**, the **legacy Platform Health API** is restricted to **Oliver only**. It uses AWS IAM rather than individual user logins, so **we must check who is allowed before calling it**. |
 | <img src="docs/diagrams/icons/entra-service-account.svg" width="26" height="26" alt="entra-service-account icon"> **Entra Service Account (M2M)** | **Uses AI** to analyse the health summary, so this service account invokes AgentCore Runtime to access the agent; no human signs in. |
-| <img src="docs/diagrams/icons/aws-service-account.svg" width="26" height="26" alt="aws-service-account icon"> **AWS Service Account (using IAM Role, M2M)** | **Does not use AI**, so it bypasses the agent and uses **MCP** to invoke the health-summary tool directly through AgentCore Gateway, authenticated with **AWS IAM/SigV4**. |
+| <img src="docs/diagrams/icons/aws-service-account.svg" width="26" height="26" alt="aws-service-account icon"> **AWS Service Account (using IAM Role, M2M)** | **Does not use AI**, so it bypasses the agent and uses **Model Context Protocol (MCP)** to invoke the health-summary tool directly through AgentCore Gateway, authenticated with **AWS IAM/SigV4**. |
 
 For more detail on **Network Operations API access restrictions**, endpoint permissions and how **PostgreSQL row-level security (RLS)** enforces state-based data access, see the [**Network Operations API access appendix**](docs/network-api-access-appendix.md).
 
@@ -57,11 +57,10 @@ Taking these invocation methods into account, along with our **five users**, **t
 
 ### Pattern 1 — End-user identity not required: AWS IAM Role
 
-**Authentication pattern:** The downstream AWS service authenticates the **agent's IAM workload role**, not the signed-in person's Entra token. No user-specific OAuth/OBO exchange is required at this boundary.
-
 **Example — Shared Knowledge (RAG):** Emma asks, “What's the approved outage procedure?” The agent uses its authorized IAM role to retrieve documents from **Amazon Bedrock Knowledge Bases**. All five signed-in human users can access the same approved knowledge.
 
-**Why this pattern?** The approved knowledge is deliberately **shared** among all five human users. The downstream service authorizes the agent's AWS IAM workload role, so it does not need each person's identity or an OAuth OBO token. 
+**Why this pattern?** The approved knowledge is deliberately **shared** among all five human users. The downstream service authenticates the **agent's IAM workload role**, not each person's identity, so no user-specific OAuth OBO exchange is required.
+
 [Pattern 1 deep dive](docs/access-patterns/README.md#pattern-1--end-user-identity-not-required-aws-iam-role).
 
 ### Pattern 2 — End-user identity required: OAuth 2.0 OBO
@@ -114,7 +113,7 @@ For a high-level introduction to **Amazon Bedrock AgentCore** and its main compo
 
 **Security boundaries:** AgentCore validates access to agents and tools. **Cedar** can restrict which users invoke particular tools. Connected APIs still check the identity and permissions appropriate to each system; the Network Operations API also supplies trusted state restrictions to **PostgreSQL RLS**.
 
-For the platform components and invocation methods, see the [AgentCore deep dive](docs/agentcore-deep-dive.md). For specific authentication and token flows, follow the [five pattern deep dives](docs/access-patterns/README.md).
+For detailed authentication and token flows, see the [five pattern deep dives](docs/access-patterns/README.md).
 
 ---
 
