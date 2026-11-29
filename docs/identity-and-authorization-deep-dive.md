@@ -7,7 +7,7 @@
 > **Draft appendix — pending reconciliation with the simplified architecture.** The main sections above define the proposed PoC baseline: the Enterprise AI Application invokes AgentCore Runtime directly, without a custom Chat API or forwarding Lambda. Detailed Entra registrations, token names and OBO walkthroughs below were written for an earlier design and **must not be treated as validated implementation instructions** until revised and integration-tested.
 
 
-The sections below are optional implementation detail. The main walkthrough above is complete without them. The linked [architecture baseline](docs/architecture-baseline.md) and [architecture decisions](docs/architecture-decisions.md) follow the same three invocation paths.
+The sections below are optional implementation detail. The main walkthrough above is complete without them. The linked [architecture baseline](architecture-baseline.md) and [architecture decisions](architecture-decisions.md) follow the same three invocation paths.
 
 ### Deep dive: Entra ID groups, app roles, OAuth scopes and OBO
 
