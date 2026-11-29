@@ -53,16 +53,7 @@ For more detail on **Network Operations API access restrictions**, endpoint perm
 
 Considering our **five human users**, **two service accounts**, and what each can and cannot access, we have identified **five authentication and authorization patterns** for this solution. The **three invocation methods** also shape these choices: they determine how a request reaches AgentCore and whether it represents a person or a service account. Together with each downstream system's identity and data-access requirements, they lead to the five patterns described below.
 
-### Three invocation methods
-
-| Method | Caller and route | Example |
-|---|---|---|
-| **Human → agent** | Five signed-in people → Enterprise AI Application → Runtime → **G1 (JWT)** | James asks for VIC router diagnostics. |
-| **M2M → agent** | **Entra Service Account** → Runtime → **G1 (JWT)** with separate application tokens | Overnight AI analysis of the health summary. |
-| **M2M → tool directly** | **AWS Service Account (using IAM Role)** → **G2 (IAM/SigV4)**; no Runtime | Scheduled Lambda fetches the health summary without AI. |
-
-A **service account (M2M)** acts without a signed-in human. Automated application tokens must **never** be used as if they represented a human. An invocation method may use more than one access pattern.
-
+The three ways callers invoke AgentCore—**human → agent**, **service account → agent**, and **service account → MCP tool directly**—help inform these patterns. See the [invocation methods deep dive](docs/invocation-methods-deep-dive.md) for routes, tokens and examples.
 
 ### Pattern 1 — End-user identity not required: AWS IAM Role
 
