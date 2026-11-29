@@ -31,7 +31,7 @@ These decisions **support** the five access patterns; they are not five new patt
 
 An **invocation method** is the path by which a human or service account reaches AgentCore. These are distinct from the five **access patterns**, which address how the *final connected system* authenticates and authorizes each request.
 
-## Method 1 — Human uses an AI agent
+### Method 1 — Human uses an AI agent
 
 **Route:** Signed-in person → Enterprise AI Application → AgentCore Runtime → AgentCore Gateway G1 → MCP tool → downstream system.
 
@@ -41,7 +41,7 @@ An **invocation method** is the path by which a human or service account reaches
 - **Example:** James asks for VIC router diagnostics.
 - **Downstream authorization:** Reaching the tool is not sufficient. For the Network Operations API, the API receives a suitable delegated token identifying James and enforces his permitted endpoints and VIC-only records, backed by PostgreSQL RLS (Pattern 2).
 
-## Method 2 — Service account uses an AI agent
+### Method 2 — Service account uses an AI agent
 
 **Route:** Entra Service Account (M2M) → AgentCore Runtime → AgentCore Gateway G1 → MCP tool → downstream system.
 
@@ -51,7 +51,7 @@ An **invocation method** is the path by which a human or service account reaches
 - **Example:** An overnight job asks the agent to analyse network health.
 - **Downstream authorization:** The Network Operations API requires an **application-only OAuth 2.0 client-credentials token** and permits endpoint 04 only (Pattern 3). The service account must never be treated as an impersonated user.
 
-## Method 3 — Service account invokes an MCP tool directly
+### Method 3 — Service account invokes an MCP tool directly
 
 **Route:** AWS Service Account (using IAM Role, M2M) → AgentCore Gateway G2 → MCP tool → downstream system.
 
@@ -61,7 +61,7 @@ An **invocation method** is the path by which a human or service account reaches
 - **Example:** A scheduled Lambda retrieves the network health summary.
 - **Downstream authorization:** The IAM role allows access to the Gateway but does **not** itself authorize the OAuth-protected Network Operations API. The tool integration obtains an **application-only OAuth 2.0 client-credentials token** for that API, limited to endpoint 04 (Pattern 3).
 
-## Comparison
+### Comparison
 
 | | Human → agent | M2M → agent | M2M → tool directly |
 |---|---|---|---|
