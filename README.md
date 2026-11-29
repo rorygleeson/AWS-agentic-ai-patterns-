@@ -100,42 +100,19 @@ Taking these invocation methods into account, along with our **five users**, **t
 
 <a id="architecture-overview"></a>
 
-## 4. Architecture overview
+## 4. AWS architecture overview
 
-**Follow James's request:** James signs in to the **Enterprise AI Application** through Microsoft Entra ID and asks, “What's wrong with router R123 in Melbourne?” The application calls the managed **AgentCore Runtime API** using an Entra-issued **Runtime access token**. **AgentCore Runtime** runs the **agent**, which invokes the diagnostics tool through **AgentCore Gateway (G1)**. **We preserve James's identity end to end because the Network Operations API authorizes access by user**: it must know James is calling to allow the diagnostics endpoint but restrict his results to **VIC**. **For our user-specific RLS design, James must first be authenticated.** The API validates his token, determines his permitted state from his verified identity and server-side permissions, then passes a trusted **VIC** context to PostgreSQL **row-level security (RLS)** to filter the asset rows. **PostgreSQL does not authenticate James or receive his OAuth token.**
+The diagram brings together the components used by our five patterns: **Microsoft Entra ID** for identity, the **Enterprise AI Application**, **AgentCore Runtime** for AI agent execution, **AgentCore Gateway** for MCP tool access, and the four downstream systems. Human users enter through the application; service accounts can invoke the agent or an MCP tool directly.
 
-![James's end-to-end sign-in, Runtime access token, two OBO token exchanges, G1 authorization and Network Operations API response](docs/diagrams/james-high-level-obo-flow-v3.svg)
+![AWS AgentCore architecture showing the human and service-account paths and downstream systems](docs/diagrams/aws-agentcore-architecture-mobile.svg)
 
-**What the diagram shows:** During the initial **Authorization Code + PKCE** sign-in, Microsoft Entra ID issues **both tokens together** in this example: an **ID token** for James's application login and a separate **Runtime access token** whose audience is AgentCore Runtime. The application sends the **Runtime access token**, never the ID token, to Runtime. **OBO #1** exchanges it for a **G1 access token**; **OBO #2** exchanges the G1 access token for a **Network Operations API access token**. Both OBO results represent James and are valid only for their intended receiving APIs. Each receiving resource validates its own audience-specific token. **Cedar** can authorize the tool at G1; the API independently checks endpoint and data access. [Why two OBO exchanges, and possible simpler alternatives](docs/architecture-qa.md) · [Application sign-in detail](docs/enterprise-ai-application-authentication.md).
+[Open the full-width AWS architecture diagram](docs/diagrams/aws-agentcore-architecture.svg).
 
-### Why G1 and G2?
+**Two Gateway configurations:** Our design uses **G1 for JWT-authenticated tool access** and **G2 for AWS IAM/SigV4-authenticated direct tool access**. The gateways expose tools; they do not replace the downstream systems' own authentication and authorization.
 
-Each AgentCore Gateway has one configured inbound authorization method. **G1** accepts correctly audience-scoped Entra JWTs; **G2** accepts IAM/SigV4 requests. We use two gateways to demonstrate both. Each gateway still needs an authorized outbound identity for the target system. The final API independently checks its own permissions. [AgentCore component reference](docs/agentcore-components.md).
+**Security boundaries:** AgentCore validates access to agents and tools. **Cedar** can restrict which users invoke particular tools. Connected APIs still check the identity and permissions appropriate to each system; the Network Operations API also supplies trusted state restrictions to **PostgreSQL RLS**.
 
-### AWS architecture
-
-![Mobile-readable AWS AgentCore architecture showing the human and two service-account paths](docs/diagrams/aws-agentcore-architecture-mobile.svg)
-
-[Open the full-width AWS service-icon architecture](docs/diagrams/aws-agentcore-architecture.svg).
-
-**Component names used throughout:** **AgentCore Runtime** runs the agent; **AgentCore Gateway** publishes approved **MCP tools**; a **Gateway target** configures the connection from a tool to its backend (it is not an additional API); **AgentCore Identity** brokers supported OAuth credentials/token exchanges; **Cedar** expresses Gateway tool-authorization rules. MCP is a tool protocol, **not** an authentication mechanism. Optional **Memory** and **Agent Registry** are explained in the [component deep dive](docs/agentcore-components.md).
-
-### Where authorization is enforced
-
-| Control | Responsibility |
-|---|---|
-| **Microsoft Entra ID** | Issues the ID and access tokens for their intended audiences. |
-| **AgentCore inbound JWT authorizer** | Runtime and G1 validate the incoming JWT and configured claims. |
-| **Cedar at G1** | Allows or denies approved MCP tool invocations for the verified principal. |
-| **Network Operations API** | Validates its API-audience OAuth token and enforces operation, user/application, region and field entitlements. |
-| **PostgreSQL RLS** | Applies trusted row restrictions supplied by the API; PostgreSQL does **not** interpret OAuth tokens. |
-| **Platform Health API** | Authenticates Gateway's SigV4/IAM role; it does not know Oliver from that signature. |
-
-**Is Cedar required everywhere?** No. For the Network Operations API, it is **defence in depth** because the final API also knows and authorizes the user. For Oliver's IAM-only Platform Health API, a trusted **upstream human-permission check is essential**; Cedar provides that check in this design. Cedar never replaces token exchanges or downstream data authorization.
-
-**API authorizer precision:** The Network Operations REST API must configure an appropriate API Gateway authorizer and/or Lambda validation for the Entra token, audience and required permission claims. API logic then enforces the endpoint and data entitlements; PostgreSQL RLS enforces database-row restrictions. Do not assume API Gateway REST automatically checks arbitrary Entra scopes without that configuration.
-
-[Identity, Entra groups, app roles, scopes, Cedar and RLS — deep dive](docs/identity-and-authorization-deep-dive.md).
+For the platform components and invocation methods, see the [AgentCore deep dive](docs/agentcore-deep-dive.md). For specific authentication and token flows, follow the [five pattern deep dives](docs/access-patterns/README.md), including [James's OBO journey in Pattern 2](docs/access-patterns/README.md#jamess-end-to-end-obo-token-journey).
 
 ---
 
