@@ -80,7 +80,7 @@ A **service account (M2M)** acts without a signed-in human. Automated applicatio
 
 **Example:** James requests router diagnostics. The Network Operations API receives an appropriately scoped **delegated token identifying James**, and returns only permitted **VIC** records. Sarah can use the same diagnostics endpoint nationally; Emma cannot use it.
 
-**Why this pattern?** The API needs to know **which human** is requesting an operation. Runtime's token cannot simply be replayed at G1 or the API, because each is a different token audience. The two OBO exchanges preserve James's delegated identity across the boundaries; the API enforces endpoint, region and field permissions, backed by PostgreSQL row-level security (RLS). **OBO does not itself grant entitlements.**
+**Why this pattern?** The API needs to know **which human** is requesting an operation. Runtime's token cannot simply be replayed at G1 or the API, because each is a different token audience. The two OBO exchanges preserve James's delegated identity across the boundaries; the API enforces endpoint, region and field permissions, backed by PostgreSQL row-level security (RLS). **OBO does not itself grant entitlements.** **Why not Cedar alone?** Cedar can authorize James to invoke the diagnostics tool at G1, but that decision does not automatically give the Network Operations API a verified user identity or trusted state restriction for PostgreSQL RLS. This design uses OBO so the API can independently identify James, enforce his VIC-only entitlement, and supply the trusted RLS context.
 
 [Full Pattern 2 flow and implementation](docs/access-patterns/pattern-2-obo.md) · [Why two OBO exchanges?](docs/architecture-qa.md).
 
