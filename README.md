@@ -51,9 +51,9 @@ For more detail on **Network Operations API access restrictions**, endpoint perm
 
 ## 3. Five access patterns for connected systems
 
-Considering our **five human users**, **two service accounts**, and what each can and cannot access, we have identified **five authentication and authorization patterns** for this solution. The **three invocation methods** also shape these choices: they determine how a request reaches AgentCore and whether it represents a person or a service account. Together with each downstream system's identity and data-access requirements, they lead to the five patterns described below.
+To use AgentCore, a **human user or service account must first invoke either an AI agent or an MCP tool**. An *invocation method* is simply the way that caller reaches AgentCore. In our solution, there are three routes: **human → agent**, **service account → agent**, and **service account → MCP tool directly** (without AI).
 
-The three ways callers invoke AgentCore—**human → agent**, **service account → agent**, and **service account → MCP tool directly**—help inform these patterns. See the [invocation methods deep dive](docs/invocation-methods-deep-dive.md) for routes, tokens and examples.
+Taking these invocation methods into account, along with our **five users**, **two service accounts**, and the different authentication and data-access requirements of the downstream systems, we have identified **five access patterns**. The patterns are the focus below; for more about the routes themselves, see the [invocation methods deep dive](docs/invocation-methods-deep-dive.md).
 
 ### Pattern 1 — End-user identity not required: AWS IAM Role
 
