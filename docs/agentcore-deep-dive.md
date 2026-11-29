@@ -90,11 +90,13 @@ There are **two separate security checks**:
 - **Inbound:** Who is allowed to call an MCP tool through AgentCore Gateway? In our PoC, G1 accepts OAuth 2.0 and G2 accepts AWS IAM/SigV4.
 - **Outbound:** How does Gateway prove it is allowed to call the **backend API** behind that tool?
 
-The backend determines what authentication is needed. Here are the **three outbound OAuth methods** in our examples:
+**OAuth 2.0 is used by both humans and service accounts.** The important distinction is **which OAuth flow is being used, and at which boundary**. The three methods below describe how **AgentCore Gateway accesses downstream systems** — not how users initially sign in to our Enterprise AI Application.
 
-- **Client Credentials (M2M) — service account:** An application gets an access token. **No person signs in.** Example: the Entra Service Account gets a health summary.
-- **Authorization Code — David:** David signs in to **NetworkMonitor** and approves access to his vendor account. Gateway can then use the authorised connection to retrieve his alerts.
-- **Token Exchange (OBO) — James:** Gateway obtains a **new token for the Network Operations API** that still represents James. The API can then apply his VIC-only permissions.
+- **OAuth Client Credentials (M2M) — application acting as itself:** No human signs in for this request. The application obtains an access token using its **own identity**. **Our example:** the Entra Service Account accesses the Network Operations API health summary.
+- **OAuth Authorization Code — a person approves vendor access:** A human signs in and authorises access to their account with an external provider. **Our example:** David authorises access to his NetworkMonitor alerts. This is separate from his initial sign-in to our Enterprise AI Application.
+- **OAuth Token Exchange (OBO) — application acts on behalf of a signed-in person:** Gateway obtains a new access token for the downstream API **that still represents the person**. **Our example:** James's Network Operations API token allows the API to enforce his VIC-only permissions.
+
+**In short:** Client Credentials = **application identity**; Authorization Code = **person approves access**; OBO = **carry an authenticated person's identity to another API**.
 
 **Why does the target type matter?** AgentCore Gateway can connect tools to different types of backend. Not every type supports the same outbound OAuth methods.
 
