@@ -19,7 +19,7 @@ The individual implementation guides below are retained as working references fo
 2. [Pattern 2 — Human OAuth 2.0 OBO](access-patterns/pattern-2-obo.md)
 3. [Pattern 3 — Service accounts (M2M)](access-patterns/pattern-3-service-accounts.md)
 4. [Pattern 4 — External vendor OAuth](access-patterns/pattern-4-vendor-oauth.md)
-5. [Pattern 5 — IAM-protected Platform Health](access-patterns/pattern-5-iam.md)
+5. [Pattern 5 — User-specific authorization (IAM-protected API)](access-patterns/pattern-5-iam.md)
 
 ## Existing technical documents
 
