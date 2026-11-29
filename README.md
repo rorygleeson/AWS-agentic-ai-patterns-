@@ -104,6 +104,8 @@ Taking these invocation methods into account, along with our **five users**, **t
 
 The diagram brings together the components used by our five patterns: **Microsoft Entra ID** for identity, the **Enterprise AI Application**, **AgentCore Runtime** for AI agent execution, **AgentCore Gateway** for MCP tool access, and the four downstream systems. Human users enter through the application; service accounts can invoke the agent or an MCP tool directly.
 
+For a high-level introduction to **Amazon Bedrock AgentCore** and its main components, see the [AgentCore deep dive — components at a glance](docs/agentcore-deep-dive.md#agentcore-components-at-a-glance).
+
 ![AWS AgentCore architecture showing the human and service-account paths and downstream systems](docs/diagrams/aws-agentcore-architecture-mobile.svg)
 
 [Open the full-width AWS architecture diagram](docs/diagrams/aws-agentcore-architecture.svg).
