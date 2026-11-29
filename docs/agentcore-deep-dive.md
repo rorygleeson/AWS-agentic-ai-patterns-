@@ -120,9 +120,9 @@ These are five target types relevant to our PoC, not an exhaustive AWS list. Eac
 | **David's third-party NetworkMonitor alerts** | Vendor OAuth Authorization Code and consent | **OpenAPI schema target** | Supports a separately authorized vendor account. |
 | **Oliver's legacy Platform Health API** | IAM/SigV4; the API cannot identify Oliver | **OpenAPI schema target** (proposed; IAM/SigV4 outbound) | Gateway signs the backend request; a separate upstream user-level check restricts Oliver's tool access. |
 
-These are our **selected target-type approaches for the PoC**; the remaining integration details, permissions and token flows will be validated in the relevant access-pattern deep dives. For Shared Knowledge, the selected target is the native **Amazon Bedrock Managed Knowledge Bases connector target**, which uses IAM-based outbound authentication.
+These are our **current target-type choices for the PoC**; implementation details, permissions and token flows will be validated in the relevant access-pattern deep dives. For Shared Knowledge, the selected target is the native **Amazon Bedrock Managed Knowledge Bases connector target**, which uses IAM-based outbound authentication.
 
-For the reasoning behind OpenAPI schema targets and the alternatives, see the **AgentCore Q&A** below.
+For the reasoning behind OpenAPI schema targets and the alternatives, see the **AgentCore Q&A** below. For the decision to use **two OBO exchanges** in James's request, see the [Architecture Q&A](architecture-qa.md#why-two-obo-exchanges).
 
 ## AgentCore Q&A
 
@@ -156,10 +156,6 @@ If the API has no OpenAPI specification, we can **create or export one** that de
 
 AWS references: [Native API Gateway target — outbound authorization](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-api-gateway.html#supported-outbound-authorization-methods-for-an-api-gateway-api) · [OpenAPI schema target](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-schema-openapi.html).
 
-### Why not use a native Amazon API Gateway REST API stage target or AWS Lambda function target?
-
-They are valid AgentCore target types, but they do not offer the same Gateway-managed outbound OAuth flows as OpenAPI schema targets. That matters to our OAuth-based use cases. Their suitability still depends on the backend integration and authentication requirements.
-
 ### Is OpenAPI always the best target type?
 
 **No.** If we already have an MCP server, an **MCP servers target** may be appropriate and also supports these outbound OAuth flows. Our Shared Knowledge use case uses the native **Amazon Bedrock Managed Knowledge Bases connector target**, which exposes retrieval tools without custom Lambda code and uses IAM-based outbound access. Oliver's IAM/SigV4-only API has different requirements; OAuth support alone does not determine target choice.
@@ -186,3 +182,17 @@ AWS references: [Gateway target types](https://docs.aws.amazon.com/bedrock-agent
 - [Resource control policies for AgentCore — VPC restriction and `NONE` applicability](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/resource-control-policies.html)
 - [AgentCore PrivateLink interface VPC endpoints and endpoint policies](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/vpc-interface-endpoints.html)
 - [AgentCore resource-based policies](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/resource-based-policies.html)
+
+## Where to go next
+
+For **how to implement the authentication and authorization**, continue with the individual access-pattern deep dives:
+
+1. [Pattern 1 — Shared Knowledge using AWS IAM](access-patterns/README.md#pattern-1--end-user-identity-not-required-aws-iam-role)
+2. [Pattern 2 — James's delegated access (OBO)](access-patterns/README.md#pattern-2--end-user-identity-required-oauth-20-obo)
+3. [Pattern 3 — Service-account access (M2M)](access-patterns/README.md#pattern-3--service-account-m2m-using-oauth-20-client-credentials)
+4. [Pattern 4 — David's vendor authorization](access-patterns/README.md#pattern-4--separate-oauth-authorization-at-an-external-vendor)
+5. [Pattern 5 — Oliver's IAM-only API and Cedar authorization](access-patterns/README.md#pattern-5--iam-only-legacy-api-with-upstream-user-authorization)
+
+For broader design alternatives and the **reason for two OBO exchanges**, see the [Architecture Q&A](architecture-qa.md). For exact endpoint, region and field permissions, see the [Network Operations API access appendix](network-api-access-appendix.md).
+
+[← Return to the main README](../README.md)
