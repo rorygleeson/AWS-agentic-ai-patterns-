@@ -48,7 +48,7 @@ The **Network Operations API** is one API with four operations: asset status, di
 
 **Default deny:** Access not explicitly shown is denied. James is restricted to **VIC**, Emma can see only basic asset-status fields, and both service accounts can use **health summary (04)** only. A service account runs without a human signing in.
 
-For exact REST paths, denied-case tests and enforcement across Gateway, the Network Operations API and PostgreSQL RLS, see the [identity and authorization deep dive](docs/identity-and-authorization-deep-dive.md) and the [access-pattern guides](docs/README.md#access-pattern-implementation-guides).
+For the four REST paths, caller-by-caller authorization, denied-case tests and PostgreSQL RLS, see the dedicated [**Network Operations API access appendix**](docs/network-api-access-appendix.md).
 
 
 ## 3. Five access patterns for connected systems
