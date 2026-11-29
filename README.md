@@ -112,7 +112,7 @@ For a high-level introduction to **Amazon Bedrock AgentCore** and its main compo
 
 **Security boundaries:** AgentCore validates access to agents and tools. **Cedar** can restrict which users invoke particular tools. Connected APIs still check the identity and permissions appropriate to each system; the Network Operations API also supplies trusted state restrictions to **PostgreSQL RLS**.
 
-For the platform components and invocation methods, see the [AgentCore deep dive](docs/agentcore-deep-dive.md). For specific authentication and token flows, follow the [five pattern deep dives](docs/access-patterns/README.md), including [James's OBO journey in Pattern 2](docs/access-patterns/README.md#jamess-end-to-end-obo-token-journey).
+For the platform components and invocation methods, see the [AgentCore deep dive](docs/agentcore-deep-dive.md). For specific authentication and token flows, follow the [five pattern deep dives](docs/access-patterns/README.md).
 
 ---
 
