@@ -68,7 +68,7 @@ Taking these invocation methods into account, along with our **five users**, **t
 
 **Example:** James requests router diagnostics. The Network Operations API receives an appropriately scoped **delegated token identifying James**, and returns only permitted **VIC** records. Sarah can use the same diagnostics endpoint nationally; Emma cannot use it.
 
-**Why this pattern?** The API must know **which authenticated person** is making the request so it can enforce that person's endpoint, state and field permissions. OAuth 2.0 **On-Behalf-Of (OBO)** preserves James's identity when obtaining access tokens for downstream services. The API verifies that identity, checks James's **VIC-only** entitlement and supplies trusted context to **PostgreSQL row-level security (RLS)** so the database returns only permitted rows. OBO passes identity; it does not itself grant permissions.
+**Why this pattern?** The API must know **which authenticated person** is making the request so it can enforce that person's endpoint, state and field permissions. OAuth 2.0 **On-Behalf-Of (OBO)** preserves James's identity when obtaining access tokens for downstream services. The API verifies that identity, checks James's **VIC-only** entitlement and supplies trusted context to **PostgreSQL row-level security (RLS)** so the database returns only permitted rows.
 
 [Pattern 2 deep dive](docs/access-patterns/README.md#pattern-2--end-user-identity-required-oauth-20-obo).
 
