@@ -61,23 +61,6 @@ James signs in to the **Enterprise AI Application** through Microsoft Entra ID a
 [Detailed two-OBO rationale and alternatives](../architecture-qa.md#why-two-obo-exchanges) · [Enterprise AI Application sign-in](../enterprise-ai-application-authentication.md).
 
 
-### End-to-end flow
-
-*Placeholder — add a labelled flow diagram showing the caller, AgentCore Runtime (if used), Gateway, MCP tool, downstream system and relevant trust boundaries.*
-
-### Authentication and authorization
-
-*Placeholder — document the identity used at each boundary, access checks and why this pattern is appropriate.*
-
-### Implementation
-
-*Placeholder — configuration steps, IAM roles or OAuth registrations, tools/targets and example requests.*
-
-### Tests and evidence
-
-*Placeholder — permitted and denied scenarios, expected results and evidence to capture.*
-
-
 ### Authentication and authorization
 
 The overview and James flow above describe the two audience-specific OBO exchanges and the independent API/RLS checks. *Expand into a boundary-by-boundary table during the detailed pass.*
