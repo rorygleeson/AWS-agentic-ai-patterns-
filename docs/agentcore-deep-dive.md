@@ -15,6 +15,18 @@ This page explains the **AgentCore platform components** used in our solution an
 
 In our PoC, **G1** uses OAuth 2.0 access tokens and **G2** uses AWS IAM/SigV4. These are two authentication choices selected for our examples, not the only possible AgentCore configurations.
 
+## Three design choices — and how they relate to our patterns
+
+Our five patterns are driven by **what the downstream system needs to trust**. To implement each pattern in AgentCore, we make three related but different choices:
+
+| Design choice | Question it answers | Example from our PoC |
+|---|---|---|
+| **Invocation method** | Does the caller use an AI agent through Runtime, or invoke a known MCP tool directly? | Entra Service Account uses AI; AWS Service Account invokes the health-summary tool directly. |
+| **Gateway inbound authentication** | How does the caller authenticate when invoking tools? | G1 accepts OAuth 2.0; G2 accepts IAM/SigV4. The same G1 serves human users and the Entra Service Account. |
+| **Gateway target type and outbound authentication** | How is the MCP tool connected to the backend, and how does Gateway authenticate to it? | Network Operations API needs OAuth; the legacy Platform Health API accepts IAM/SigV4 only. |
+
+These decisions **support** the five access patterns; they are not five new patterns. In particular, **using AI does not itself require OAuth**, and **calling an MCP tool directly does not itself require IAM**.
+
 ## Gateway target types and outbound authentication
 
 **Inbound authentication** controls who can call Gateway (G1 uses OAuth 2.0 and G2 uses IAM/SigV4 in our PoC). **Outbound authentication** controls how Gateway calls a particular downstream target. These are separate decisions. Gateway exposes tools to its callers using MCP, but the **target type** determines which outbound authentication options are available.
@@ -26,12 +38,17 @@ In our PoC, **G1** uses OAuth 2.0 access tokens and **G2** uses AWS IAM/SigV4. T
 | Native API Gateway REST-stage target | No | No | No |
 | Native Lambda function target | No | No | No |
 
-For our patterns:
+### How target choice affects our five use cases
 
-- **Pattern 2 — James's user identity and OBO:** Use an **OpenAPI schema target** for the OAuth-protected Network Operations API (or a suitably designed OAuth-capable MCP server target). A native API Gateway REST-stage target does not provide Gateway-managed outbound OAuth token exchange.
-- **Pattern 3 — Service-account Client Credentials:** Use an OAuth-capable target for the Network Operations API, even if the service account reaches Gateway using IAM/SigV4. Gateway inbound authentication does not authorize the downstream API.
-- **Pattern 4 — External vendor OAuth:** Use an OpenAPI or MCP server target that supports the vendor's Authorization Code flow and required consent.
-- **Patterns 1 and 5 — IAM-backed services:** Use an appropriate IAM-authorized integration. They do not require outbound OAuth merely because the agent invokes a tool.
+| Pattern and use case | Downstream authentication requirement | Target approach for this PoC | Why it matters |
+|---|---|---|---|
+| **1 — Shared Knowledge (RAG)** | Agent's AWS IAM role; no individual user token | AWS IAM-authorized knowledge retrieval; exact MCP tool integration to confirm | OAuth outbound support is unnecessary for shared content. |
+| **2 — James's Network Operations diagnostics** | Delegated OAuth OBO token identifying James | **OpenAPI schema target** | Supports Gateway-managed token exchange; a native API Gateway REST-stage target does not. |
+| **3 — Entra Service Account health-summary analysis** | OAuth Client Credentials for Network Operations API endpoint 04 | **OpenAPI schema target** | Gateway needs an application token for the backend even when the caller is a service account. The direct AWS Service Account route also needs this backend authentication. |
+| **4 — David's third-party NetworkMonitor alerts** | Vendor OAuth Authorization Code and consent | **OpenAPI schema target** | Supports a separately authorized vendor account. |
+| **5 — Oliver's legacy Platform Health API** | IAM/SigV4; the API cannot identify Oliver | IAM/SigV4-capable target, **OpenAPI schema** is one option | Gateway signs the backend request; a separate upstream user-level check restricts Oliver's tool access. |
+
+These are **proposed implementation choices**, not a claim that OpenAPI is the only valid integration for every use case. For example, an appropriately designed **MCP server target** also supports outbound OAuth. We will validate the exact target configuration, token exchanges, and permissions in each pattern's implementation deep dive.
 
 **Important:** An **OpenAPI target is not itself an MCP server**. Gateway translates the OpenAPI-defined operations into MCP tools for its callers. An external MCP server is a different target type, but both can support these OAuth outbound options. The exact target, token-exchange configuration, user-consent lifecycle and applicable AWS limitations must be validated during implementation.
 
