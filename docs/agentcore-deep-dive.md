@@ -91,13 +91,15 @@ This is a different decision from whether the caller needs AI: **Runtime** is us
 
 This section focuses on **outbound authentication**: how Gateway authenticates when calling the **downstream system** behind an MCP tool. This is separate from the inbound Gateway check described above.
 
-**OAuth 2.0 is used by both humans and service accounts.** The important distinction is **which OAuth flow is being used, and at which boundary**. The three methods below describe how **AgentCore Gateway accesses downstream systems** — not how users initially sign in to our Enterprise AI Application.
+**OAuth works for both people and service accounts.** Here we only need to know **who is granting access** when Gateway calls a downstream system:
 
-- **OAuth Client Credentials (M2M) — application acting as itself:** No human signs in for this request. The application obtains an access token using its **own identity**. **Our example:** the Entra Service Account accesses the Network Operations API health summary.
-- **OAuth Authorization Code — a person grants access to third-party data:** David has alerts stored with **NetworkMonitor**, an external vendor. He signs in to NetworkMonitor and **authorises our application to access his alerts**. NetworkMonitor first returns a **short-lived authorization code**. The application exchanges that code at NetworkMonitor's token endpoint for an **access token**, which is then used to call the vendor API. The authorization code is not the token used to retrieve the alerts. **This is OAuth authorization:** David is granting our application permission to access his data held by a third party. It is separate from David signing in to our Enterprise AI Application.
-- **OAuth Token Exchange (OBO) — application acts on behalf of a signed-in person:** Gateway obtains a new access token for the downstream API **that still represents the person**. **Our example:** James's Network Operations API token allows the API to enforce his VIC-only permissions.
+- **Client Credentials (M2M) — application access:** No human is involved. **Example:** the Entra Service Account accesses the Network Operations health summary.
+- **Authorization Code — person grants third-party access:** David signs in to **NetworkMonitor** and authorises our application to read **his alerts**. This is separate from signing in to our Enterprise AI Application.
+- **Token Exchange (OBO) — access on behalf of a person:** James is already signed in. Gateway obtains access to the Network Operations API **as James**, so the API can enforce his VIC-only permissions.
 
-**In short:** Client Credentials = **application acts as itself**; Authorization Code = **person authorises our application to access their third-party data**; OBO = **carry an authenticated person's identity to another API**.
+**Remember:** M2M = **application**; Authorization Code = **user consent to third-party access**; OBO = **preserve the user's identity**.
+
+All three use OAuth access tokens. The detailed code and token exchanges belong in the [individual access-pattern deep dives](access-patterns/README.md).
 
 **Why does the target type matter?** AgentCore Gateway can connect tools to different types of backend. Not every type supports the same outbound OAuth methods.
 
