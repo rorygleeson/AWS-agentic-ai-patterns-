@@ -74,7 +74,7 @@ A **service account (M2M)** acts without a signed-in human. Automated applicatio
 
 **Why this pattern?** The approved knowledge is deliberately **shared** among all five human users. The downstream service authorizes the agent's AWS IAM workload role, so it does not need each person's identity or an OAuth OBO token. **RAG is the example, not the authentication mechanism.**
 
-[Pattern 1 deep dive](docs/access-patterns/pattern-1-rag.md).
+[Pattern 1 deep dive](docs/access-patterns/README.md#pattern-1--end-user-identity-not-required-aws-iam-role).
 
 ### Pattern 2 — End-user identity required: OAuth 2.0 OBO
 
@@ -82,7 +82,7 @@ A **service account (M2M)** acts without a signed-in human. Automated applicatio
 
 **Why this pattern?** The API needs to know **which human** is requesting an operation. Runtime's token cannot simply be replayed at G1 or the API, because each is a different token audience. The two OBO exchanges preserve James's delegated identity across the boundaries; the API enforces endpoint, region and field permissions, backed by PostgreSQL row-level security (RLS). **OBO does not itself grant entitlements.** **Why not Cedar alone?** Cedar can authorize James to invoke the diagnostics tool at G1, but that decision does not automatically give the Network Operations API a verified user identity or trusted state restriction for PostgreSQL RLS. This design uses OBO so the API can independently identify James, enforce his VIC-only entitlement, and supply the trusted RLS context.
 
-[Full Pattern 2 flow and implementation](docs/access-patterns/pattern-2-obo.md) · [Why two OBO exchanges?](docs/architecture-qa.md).
+[Pattern 2 deep dive](docs/access-patterns/README.md#pattern-2--end-user-identity-required-oauth-20-obo).
 
 ### Pattern 3 — Service Account (M2M) using OAuth 2.0 Client Credentials
 
@@ -90,7 +90,7 @@ A **service account (M2M)** acts without a signed-in human. Automated applicatio
 
 **Why this pattern?** There is **no human to impersonate**, so OBO is inappropriate. The **Entra Service Account** asks the agent to analyse the summary via **Runtime → G1**. The **AWS Service Account (using IAM Role)** invokes the known summary tool directly through **G2** without AI. Each route ultimately obtains a separate **Entra application-only token** for the Network Operations API, which verifies its application identity and **HealthSummary.Read** permission. IAM access to G2 alone does not authorize the OAuth-protected final API.
 
-[Pattern 3 deep dive: flows and token boundaries](docs/access-patterns/pattern-3-service-accounts.md).
+[Pattern 3 deep dive](docs/access-patterns/README.md#pattern-3--service-account-m2m-using-oauth-20-client-credentials).
 
 ### Pattern 4 — Separate OAuth authorization at an external vendor
 
@@ -98,7 +98,7 @@ A **service account (M2M)** acts without a signed-in human. Automated applicatio
 
 **Why this pattern?** Signing in through corporate Entra ID **does not grant access to the vendor's account**. NetworkMonitor issues and validates its own OAuth token (Authorization Code with PKCE in the simulation). This is separate authorization, not Entra OBO to our Network Operations API.
 
-[Pattern 4 deep dive](docs/access-patterns/pattern-4-vendor-oauth.md).
+[Pattern 4 deep dive](docs/access-patterns/README.md#pattern-4--separate-oauth-authorization-at-an-external-vendor).
 
 ### Pattern 5 — Service Account using AWS IAM Role (SigV4)
 
@@ -106,7 +106,7 @@ A **service account (M2M)** acts without a signed-in human. Automated applicatio
 
 **Why this pattern?** We reuse an existing IAM-protected REST API without changing it to OAuth. Because it sees a shared service identity, a **trusted upstream authorization check is essential**; Cedar is our chosen control. The native AgentCore API Gateway REST-stage target requires a public **endpoint type**, but API methods remain IAM-protected—it does **not** imply anonymous access.
 
-[Pattern 5 deep dive](docs/access-patterns/pattern-5-iam.md).
+[Pattern 5 deep dive](docs/access-patterns/README.md#pattern-5--service-account-using-aws-iam-role-sigv4).
 
 *Scope note: These five patterns reflect the authentication and authorization choices in this example solution. They are not an exhaustive list; other valid approaches and combinations are possible depending on the application, identity provider and downstream system.*
 
@@ -153,7 +153,7 @@ Each AgentCore Gateway has one configured inbound authorization method. **G1** a
 
 ## Detailed documentation
 
-- [Five access-pattern deep dives](docs/README.md#access-pattern-implementation-guides) — technical explanations and implementation guides.
+- [Five access-pattern deep dives](docs/access-patterns/README.md) — technical explanations and implementation guides.
 - [Architecture Q&A](docs/architecture-qa.md) — two-OBO justification, alternatives and trade-offs.
 - [Identity and authorization](docs/identity-and-authorization-deep-dive.md) — Entra, Cedar and API authorization.
 - [Appendix — Database row-level security (RLS)](docs/identity-and-authorization-deep-dive.md#how-oauth-connects-to-postgresql-rls) — how the Network Operations API enforces database-row restrictions.
