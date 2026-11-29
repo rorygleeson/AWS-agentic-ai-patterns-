@@ -76,7 +76,7 @@ Taking these invocation methods into account, along with our **five users**, **t
 
 **Example:** The **Entra Service Account** uses an AI agent to analyse the network health summary. It may retrieve **Network Operations API endpoint 04 — health summary**, but not individual assets or diagnostics.
 
-**Why this pattern?** No human is signing in, so the service account authenticates using **OAuth 2.0 Client Credentials** to obtain an **application-only access token**. The Network Operations API verifies that application identity and its **HealthSummary.Read** permission before returning the summary. **This pattern is defined by how the downstream API authenticates the application—not by whether the caller uses AI.** The AI agent is simply the invocation method in this example.
+**Why this pattern?** No human signs in. The service account uses **OAuth 2.0 Client Credentials** to authenticate to the Network Operations API, which verifies the service account's identity and **HealthSummary.Read** permission before returning the summary.
 
 [Pattern 3 deep dive](docs/access-patterns/README.md#pattern-3--service-account-m2m-using-oauth-20-client-credentials).
 
