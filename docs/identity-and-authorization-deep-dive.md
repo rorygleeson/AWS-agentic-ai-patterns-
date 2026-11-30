@@ -2,6 +2,45 @@
 
 [← Main README](../README.md)
 
+## Current PoC — Microsoft Entra application inventory
+
+**Planning baseline: six Entra app registrations (provisional).** This inventory reflects our current architecture: **Enterprise AI Application → AgentCore Runtime → Gateway G1 → Network Operations API**, plus two service-account routes. It replaces the older *Chat API / AI Backend* registration assumptions further down this reference. **Do not treat the count or OAuth client configuration as final until tested.**
+
+| # | Proposed Entra app registration | Purpose in our PoC | Used by |
+|---|---|---|---|
+| 1 | `enterprise-ai-web` | Interactive client for the Enterprise AI Application; user sign-in using Authorization Code + PKCE | Sarah, James, Emma, David, Oliver |
+| 2 | `agentcore-runtime-api` | Protected resource/audience for calls to AgentCore Runtime; OBO client configuration needs validation | Enterprise AI Application and Runtime integration |
+| 3 | `agentcore-g1-api` | Protected resource/audience for OAuth-authenticated MCP tool calls to Gateway G1; involved in our first OBO boundary | AgentCore Runtime, humans and Entra Service Account via the agent |
+| 4 | `enterprise-network-api` | Protected resource/audience for Network Operations API; defines delegated permissions and application roles | James/Sarah/Emma where permitted, plus service-account calls |
+| 5 | `entra-automation-client` | Client identity for the Entra Service Account's machine-to-machine invocation and API access | Entra Service Account (AI analysis path) |
+| 6 | `network-health-reporter` | Separate OAuth client identity used to obtain a Network Operations API application token from the AWS scheduled workload | AWS Service Account (IAM/SigV4 to G2; OAuth downstream) |
+
+**Why six?**
+
+- The **five people are users**, not five app registrations. They share our Enterprise AI Application.
+- **Runtime, G1 and Network Operations API are different protected audiences** in our chosen two-OBO architecture. A token for one resource should not simply be reused for another.
+- The **Entra Service Account and AWS Service Account** have separate workload identities and permissions.
+- **G2 needs no Entra app registration for its IAM/SigV4 inbound authentication.** The reporter registration is for the separate OAuth-protected *downstream* Network Operations API.
+- **NetworkMonitor uses the vendor's OAuth system.** Our integration needs a vendor-side OAuth client registration, **not another corporate Entra app registration**.
+
+### Where app roles and permissions are configured
+
+1. **Define roles** on the relevant API registration in **Entra ID → App registrations → Network Operations API → App roles**. Candidate roles include `NetworkDiagnostics.VIC`, `NetworkDiagnostics.National` and `HealthSummary.Read`.
+2. **Assign human roles** under **Entra ID → Enterprise applications → Network Operations API → Users and groups**. For example, assign James `NetworkDiagnostics.VIC`. App roles are **application-specific permissions**, not an AWS API Gateway configuration.
+3. **Configure delegated scopes** for the Network Operations API and grant the required client permissions/consent for OBO. A scope describes the client's delegated API access; the API still enforces the human's region and endpoint restrictions.
+4. **Assign application permissions** for service accounts, restricted to the health-summary operation. Do not use human OBO for these machine-to-machine calls.
+5. **Validate token claims** received at every boundary. Check the intended audience, issuer and required scopes or roles. The API establishes trusted PostgreSQL RLS context; it does not trust a region supplied by an agent prompt.
+
+### Implementation checks before locking down the inventory
+
+- Confirm how **AgentCore Identity** registers/configures the confidential clients used for each Entra OBO exchange. A protected resource registration and an OAuth client registration are different responsibilities; **additional or consolidated client registrations may change the six-app count**.
+- Confirm that the selected delegated scopes and app-role assignments appear in the **Network Operations API-audience token** after OBO. Do not assume all claims from the original token are copied.
+- Confirm the Entra Service Account's Runtime/G1 audiences and its final **Client Credentials** token for the Network Operations API.
+- Confirm G2's AWS workload can obtain a separate Entra application token for the Network Operations API without borrowing the Entra Service Account's identity.
+- Test permitted and denied requests for all five humans and both service accounts before treating these examples as implementation instructions.
+
+For the high-level platform flow, see the [AgentCore deep dive](agentcore-deep-dive.md). For why we chose **two OBO exchanges**, see the [Architecture Q&A](architecture-qa.md#why-two-obo-exchanges).
+
 ## Deep dives — identity and authorization
 
 > **Draft appendix — pending reconciliation with the simplified architecture.** The main sections above define the proposed PoC baseline: the Enterprise AI Application invokes AgentCore Runtime directly, without a custom Chat API or forwarding Lambda. Detailed Entra registrations, token names and OBO walkthroughs below were written for an earlier design and **must not be treated as validated implementation instructions** until revised and integration-tested.
