@@ -4,7 +4,9 @@ Agentic AI introduces a difficult enterprise architecture challenge: **an agent 
 
 **The objective of this project is to identify, explain and standardise these common authentication and authorization approaches into reusable AgentCore architecture patterns.** We use one fictional enterprise application, four downstream systems and seven callers to show when each pattern applies—and how to prevent unauthorized access.
 
-![High-level AgentCore overview: five human users, two service accounts, Enterprise AI Application, AgentCore and four downstream systems](docs/diagrams/agentcore-access-overview-clean-v9.svg)
+<p align="center">
+  <a href="docs/diagrams/agentcore-access-overview-clean-v9.svg"><img src="docs/diagrams/agentcore-access-overview-clean-v9.svg" width="540" alt="High-level AgentCore overview: five human users, two service accounts, Enterprise AI Application, AgentCore and four downstream systems"></a>
+</p>
 
 *At a glance: five human users and two service accounts reach four downstream systems through different AgentCore paths. Exact caller permissions appear in Section 2; the detailed AWS architecture appears in Section 4.*
 
@@ -18,7 +20,9 @@ Agentic AI introduces a difficult enterprise architecture challenge: **an agent 
 
 These are the **four downstream systems** (also called end systems) our AgentCore tools connect to. They have different authentication and authorization requirements, which drive the five access patterns in Section 3.
 
-![Four downstream systems: shared RAG, enterprise Network Operations API, external NetworkMonitor, and internal Platform Health API](docs/diagrams/four-end-systems-consistent.svg)
+<p align="center">
+  <a href="docs/diagrams/four-end-systems-consistent.svg"><img src="docs/diagrams/four-end-systems-consistent.svg" width="650" alt="Four downstream systems: shared RAG, enterprise Network Operations API, external NetworkMonitor, and internal Platform Health API"></a>
+</p>
 
 The **Network Operations API** is one API with four operations: asset status, diagnostics, ticket creation and health summary. Section 2 shows exactly which of these endpoints each authorized caller can access.
 
@@ -28,11 +32,15 @@ The **Network Operations API** is one API with four operations: asset status, di
 
 **Network Operations API — endpoint key** (one API, four operations):
 
-![Network Operations API endpoint key using exactly the same teal, blue, orange and violet colours as the permissions diagram](docs/diagrams/network-api-endpoint-key.svg)
+<p align="center">
+  <a href="docs/diagrams/network-api-endpoint-key.svg"><img src="docs/diagrams/network-api-endpoint-key.svg" width="650" alt="Network Operations API endpoint key using exactly the same teal, blue, orange and violet colours as the permissions diagram"></a>
+</p>
 
 **Access is caller-specific:** Being allowed to use the Network Operations API does **not** mean access to all four endpoints. Each user or service account can invoke only the numbered operations shown on their card. The API also enforces data restrictions: for example, James is limited to Victoria (VIC), with PostgreSQL row-level security (RLS) helping restrict database records by state.
 
-![Seven caller cards, each with green ticks or red crosses for all four downstream systems and inline numbered Network Operations API endpoint permissions](docs/diagrams/users-service-accounts-v10.svg)
+<p align="center">
+  <a href="docs/diagrams/users-service-accounts-v10.svg"><img src="docs/diagrams/users-service-accounts-v10.svg" width="580" alt="Seven caller cards, each with green ticks or red crosses for all four downstream systems and inline numbered Network Operations API endpoint permissions"></a>
+</p>
 
 **Why these seven callers?** Each demonstrates a different access decision or invocation route:
 
@@ -105,7 +113,9 @@ The diagram brings together the components used by our five patterns: **Microsof
 
 For a high-level introduction to **Amazon Bedrock AgentCore** and its main components, see the [AgentCore deep dive — components at a glance](docs/agentcore-deep-dive.md#agentcore-components-at-a-glance).
 
-![AWS AgentCore architecture showing the human and service-account paths and downstream systems](docs/diagrams/aws-agentcore-architecture-mobile-v8.svg)
+<p align="center">
+  <a href="docs/diagrams/aws-agentcore-architecture-mobile-v8.svg"><img src="docs/diagrams/aws-agentcore-architecture-mobile-v8.svg" width="560" alt="AWS AgentCore architecture showing the human and service-account paths and downstream systems"></a>
+</p>
 
 **Why two service-account paths?** The Entra Service Account needs **AI to analyse** the health summary, so it invokes **AgentCore Runtime** and the agent uses MCP tools through **Gateway G1**. The AWS Service Account **does not need AI** because it already knows which tool to call, so it **bypasses Runtime** and invokes the MCP tool directly through **Gateway G2**.
 
