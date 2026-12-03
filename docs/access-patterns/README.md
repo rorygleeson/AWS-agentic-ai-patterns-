@@ -52,7 +52,9 @@ Each pattern follows the same outline: **Overview → End-to-end flow → Authen
 
 James signs in to the **Enterprise AI Application** through Microsoft Entra ID and asks, “What's wrong with router R123 in Melbourne?” The application invokes **AgentCore Runtime**, where the agent selects the diagnostics MCP tool exposed through **Gateway G1**. The **Network Operations API** must independently recognize James to enforce his endpoint and VIC-only entitlements.
 
-![James's sign-in, Runtime access token, two OBO exchanges, Gateway authorization and Network Operations API response](../diagrams/james-high-level-obo-flow-v3.svg)
+<p align="center">
+  <a href="../diagrams/james-high-level-obo-flow-v3.svg"><img src="../diagrams/james-high-level-obo-flow-v3.svg" width="560" alt="James's sign-in, Runtime access token, two OBO exchanges, Gateway authorization and Network Operations API response"></a>
+</p>
 
 **Following the tokens:** At sign-in, the application receives an **ID token** for its login session and a separate **Runtime-audience access token** for calling Runtime. It sends the access token, not the ID token, to Runtime. In this solution, **OBO #1** obtains a **G1-audience access token** for invoking the MCP tool; **OBO #2** obtains a **Network Operations API-audience token** for the final REST request. These tokens represent James but are issued for different protected resources. Each receiving service validates its own token.
 
